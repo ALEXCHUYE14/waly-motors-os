@@ -19,6 +19,7 @@
 
 import { supabase, soles } from "@/lib/supabase";
 import { cargarLogoSistema } from "@/lib/utils";
+import { compartirArchivo, type ResultadoComprobante } from "@/lib/comprobante";
 
 // ── Colores (canvas no lee clases de Tailwind) ──
 const FONDO = "#F9F9F7";
@@ -131,6 +132,20 @@ export async function cargarDatosCalendario(contratoId: string): Promise<DatosCa
   if (resumen.error) throw resumen.error;
   if (cronograma.error) throw cronograma.error;
   return armarDatosCalendario(resumen.data, (cronograma.data ?? []) as DiaCalendario[]);
+}
+
+/** Atajo para pantallas que solo conocen el contrato (Registro Express):
+ *  pide los datos FRESCOS al servidor, dibuja la imagen y la comparte.
+ *  Pedirlos en el momento (no reusar datos de la pantalla) es lo que
+ *  garantiza que un cobro recién confirmado ya salga pintado. */
+export async function enviarCalendarioContrato(
+  contratoId: string,
+  telefono: string | null,
+): Promise<ResultadoComprobante> {
+  const datos = await cargarDatosCalendario(contratoId);
+  const blob = await generarImagenCalendario(datos);
+  const archivo = new File([blob], `calendario-${datos.vehiculoPlaca}.png`, { type: "image/png" });
+  return compartirArchivo(archivo, "Calendario de pagos", telefono ?? datos.clienteTelefono, mensajeCalendario(datos));
 }
 
 /** Mensaje que acompaña la imagen. A diferencia del recordatorio de mora

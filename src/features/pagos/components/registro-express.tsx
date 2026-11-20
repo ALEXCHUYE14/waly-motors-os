@@ -34,6 +34,8 @@ import {
 import { supabase, soles, type MetodoPago } from "@/lib/supabase";
 import { useRegistrarPago } from "@/features/pagos/hooks/use-registrar-pago";
 import { generarComprobantePago, compartirComprobante, type ResultadoComprobante } from "@/lib/comprobante";
+import { enviarCalendarioContrato } from "@/lib/calendario-imagen";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn, urlFirmadas, mensajeError, comprimirImagen } from "@/lib/utils";
 
 // ── Tipos ────────────────────────────────────────────────────
@@ -137,6 +139,12 @@ const MENSAJE_COMPROBANTE: Record<ResultadoComprobante, string> = {
   cancelado: "Envío cancelado.",
 };
 
+const MENSAJE_CALENDARIO: Record<ResultadoComprobante, string> = {
+  compartido: "Calendario enviado.",
+  descargado: "Imagen del calendario descargada — adjúntala en el chat de WhatsApp que se abrió.",
+  cancelado: "Envío cancelado.",
+};
+
 // ── Hook: búsqueda con debounce ──────────────────────────────
 function useBusquedaContratos(termino: string) {
   const [debounced, setDebounced] = useState(termino);
@@ -232,6 +240,10 @@ export default function RegistroExpress() {
   // Comprobante PDF
   const [enviandoComprobante, setEnviandoComprobante] = useState(false);
   const [estadoComprobante, setEstadoComprobante] = useState<ResultadoComprobante | null>(null);
+
+  // Calendario de pagos en imagen (ver lib/calendario-imagen)
+  const [enviandoCalendario, setEnviandoCalendario] = useState(false);
+  const [avisoCalendario, setAvisoCalendario] = useState<string | null>(null);
 
   const inputCamara = useRef<HTMLInputElement>(null);
   const busqueda = useBusquedaContratos(termino);
@@ -368,6 +380,24 @@ export default function RegistroExpress() {
     }
   }
 
+  // Solo se ofrece DESPUÉS de confirmar el cobro (pantalla de éxito): así
+  // la imagen sale del servidor con este pago ya pintado. Ofrecerla antes
+  // de confirmar mandaría al cliente un calendario sin el pago que
+  // acaba de hacer.
+  async function enviarCalendario() {
+    if (!seleccion) return;
+    setEnviandoCalendario(true);
+    setAvisoCalendario(null);
+    try {
+      const resultado = await enviarCalendarioContrato(seleccion.contrato_id, seleccion.telefono);
+      setAvisoCalendario(MENSAJE_CALENDARIO[resultado]);
+    } catch (err) {
+      setAvisoCalendario(mensajeError(err, "No se pudo generar el calendario. Intenta de nuevo."));
+    } finally {
+      setEnviandoCalendario(false);
+    }
+  }
+
   function reiniciar() {
     registrar.reset();
     setPaso(1);
@@ -380,6 +410,7 @@ export default function RegistroExpress() {
     setEvidencia(null);
     setPreviewUrl(null);
     setEstadoComprobante(null);
+    setAvisoCalendario(null);
   }
 
   /** Al elegir un contrato en el paso 1: si está atrasado, la fecha que
@@ -442,6 +473,28 @@ export default function RegistroExpress() {
             </button>
             {estadoComprobante && (
               <p className="text-xs text-grafito/50">{MENSAJE_COMPROBANTE[estadoComprobante]}</p>
+            )}
+
+            {/* Sin señal el cobro aún no está en el servidor: la imagen
+                saldría sin este pago, así que no se ofrece hasta que se
+                sincronice (se puede enviar luego desde el contrato). */}
+            {offline ? (
+              <p className="text-xs text-grafito/50">
+                El calendario en imagen se podrá enviar desde el contrato cuando el cobro se sincronice.
+              </p>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void enviarCalendario()}
+                  disabled={enviandoCalendario}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/30 bg-whatsapp/5 py-3 text-sm font-bold text-whatsapp active:scale-[0.98] disabled:opacity-50"
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  {enviandoCalendario ? "Generando calendario…" : "Enviar calendario por WhatsApp"}
+                </button>
+                {avisoCalendario && <p className="text-xs text-grafito/50">{avisoCalendario}</p>}
+              </>
             )}
           </div>
         )}

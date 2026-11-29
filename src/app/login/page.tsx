@@ -1,19 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  Loader2,
-  Users,
-  Wallet,
-  Bike,
-} from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { abrirWhatsApp } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
@@ -21,20 +12,103 @@ import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 // Número de soporte — se pasa a abrirWhatsApp, que ya limpia el formato.
 const WHATSAPP_SOPORTE = "+51924996961";
 
-// Puntos de valor del panel de escritorio — mismo vocabulario de iconos
-// que ya usa el dashboard (Users/Wallet/Bike), para que se sienta parte
-// del mismo sistema y no un adorno suelto.
-const CARACTERISTICAS = [
-  { icono: Users, texto: "Clientes y contratos digitales con firma" },
-  { icono: Wallet, texto: "Cobros, mora y caja del día en vivo" },
-  { icono: Bike, texto: "Flota, mantenimiento y repuestos" },
-] as const;
+const DIAS_SEMANA = ["D", "L", "M", "M", "J", "V", "S"];
+const MESES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
+
+// Clases compartidas de los dos campos — mismo alto (48 px) que un
+// botón táctil cómodo, borde que se vuelve cobre al enfocar.
+const CAMPO =
+  "h-12 w-full rounded-xl border border-borde bg-tarjeta px-4 text-[15px] text-grafito outline-none transition-colors placeholder:text-grafito/30 focus:border-cobre focus:ring-4 focus:ring-cobre/10 disabled:opacity-60";
+
+/**
+ * Calendario ilustrativo del panel de escritorio: el mes actual con los
+ * días hasta hoy pintados como pagados, en los mismos colores que
+ * `CalendarioPagos` (verde para pagado, anillo amarillo en hoy).
+ * Es decorativo (`aria-hidden`), no lee datos de nadie.
+ *
+ * Se arma recién al montar en el cliente: la página se prerenderiza en
+ * el build, y calcular "hoy" en el servidor daría un mes distinto al
+ * del navegador (error de hidratación).
+ */
+function CalendarioIlustrativo() {
+  const reducirMovimiento = useReducedMotion();
+  const [hoy, setHoy] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setHoy(new Date());
+  }, []);
+
+  if (!hoy) return <div className="aspect-[7/6.4] w-full" />;
+
+  const anio = hoy.getFullYear();
+  const mes = hoy.getMonth();
+  const diaHoy = hoy.getDate();
+  const primerDia = new Date(anio, mes, 1).getDay();
+  const diasEnMes = new Date(anio, mes + 1, 0).getDate();
+  const celdas: (number | null)[] = [
+    ...Array.from({ length: primerDia }, () => null),
+    ...Array.from({ length: diasEnMes }, (_, i) => i + 1),
+  ];
+
+  return (
+    <div aria-hidden="true" className="w-full">
+      <div className="mb-4 flex items-baseline justify-between">
+        <p className="text-lg font-extrabold text-grafito">
+          {MESES[mes]} <span className="font-medium text-grafito/40">{anio}</span>
+        </p>
+        <div className="flex items-center gap-4 text-xs text-grafito/50">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Pagado
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-amarillo" /> Hoy
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-7 gap-2 text-center">
+        {DIAS_SEMANA.map((d, i) => (
+          <span key={i} className="pb-1 text-[11px] font-semibold text-grafito/30">
+            {d}
+          </span>
+        ))}
+        {celdas.map((dia, i) => {
+          if (dia === null) return <span key={`v-${i}`} />;
+          const pagado = dia < diaHoy;
+          const esHoy = dia === diaHoy;
+          return (
+            <motion.span
+              key={dia}
+              initial={pagado && !reducirMovimiento ? { backgroundColor: "rgba(0,0,0,0)" } : false}
+              animate={pagado ? { backgroundColor: "rgba(16,185,129,0.15)" } : undefined}
+              transition={{ delay: 0.25 + dia * 0.035, duration: 0.25, ease: "easeOut" }}
+              className={
+                "grid aspect-square place-items-center rounded-xl text-sm tabular-nums " +
+                (pagado
+                  ? "font-bold text-emerald-600"
+                  : esHoy
+                    ? "font-bold text-grafito ring-2 ring-inset ring-amarillo"
+                    : "text-grafito/35")
+              }
+            >
+              {dia}
+            </motion.span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mostrarPassword, setMostrarPassword] = useState(false);
+  const [mayusculasActivas, setMayusculasActivas] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
 
@@ -47,7 +121,7 @@ export default function LoginPage() {
 
     if (error) {
       setCargando(false);
-      setError("Correo o contraseña incorrectos");
+      setError("Correo o contraseña incorrectos. Revísalos e intenta de nuevo.");
       return;
     }
 
@@ -62,71 +136,64 @@ export default function LoginPage() {
     );
   }
 
+  // Aviso de Bloq Mayús: la causa más común de "contraseña incorrecta"
+  // cuando la contraseña sí es la correcta.
+  function revisarMayusculas(e: KeyboardEvent<HTMLInputElement>) {
+    setMayusculasActivas(e.getModifierState?.("CapsLock") ?? false);
+  }
+
   return (
     <div className="flex min-h-dvh bg-fondo">
-      {/* ── Columna del formulario ── */}
-      <div className="flex w-full flex-col items-center justify-center px-4 py-10 sm:px-6 lg:w-1/2 lg:px-12">
-        <div className="w-full max-w-sm">
-          {/* Logo: solo en móvil, en una tarjeta que se monta sobre el
-              formulario (mismo efecto "portada + tarjeta superpuesta" que
-              en escritorio el logo vive en el panel derecho — mostrarlo
-              aquí también sería redundante).
-              El recuadro respeta la proporción real del archivo (3:2):
-              así la imagen toca los 4 bordes del recorte y el zoom
-              recorta el marco negro del archivo por igual en todo el
-              contorno, no solo en dos lados. */}
-          <div className="relative z-10 mx-auto -mb-10 aspect-[3/2] w-40 overflow-hidden rounded-2xl border border-borde bg-white shadow-card lg:hidden">
-            <Image
-              src="/img/logo.png"
-              alt="Waldir Motors S.A.C."
-              fill
-              sizes="160px"
-              className="scale-110 object-cover"
-              priority
-            />
-          </div>
+      {/* ── Formulario ── */}
+      <main className="flex w-full flex-col px-6 pb-8 pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-10 lg:w-[46%] lg:px-16 xl:px-24">
+        {/* El recuadro respeta la proporción real del archivo (3:2) y el
+            zoom recorta el marco negro del logo por igual en los 4 lados. */}
+        <div className="relative aspect-[3/2] w-28 overflow-hidden rounded-xl bg-white shadow-card">
+          <Image
+            src="/img/logo.png"
+            alt="Wally Motors"
+            fill
+            sizes="112px"
+            className="scale-110 object-cover"
+            priority
+          />
+        </div>
 
-          <motion.form
-            onSubmit={handleSubmit}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            className="space-y-5 rounded-3xl border border-borde bg-tarjeta p-7 pt-14 shadow-card lg:pt-7"
-          >
-            <div className="space-y-1 text-center">
-              <h1 className="font-black uppercase tracking-wide text-grafito">
-                Wally Motors OS
-              </h1>
-              <p className="text-xs text-grafito/50">
-                Ingresa con tu cuenta de Administrador
-              </p>
-            </div>
+        <div className="flex flex-1 flex-col justify-center py-10">
+          <div className="w-full max-w-[380px]">
+            <h1 className="text-[2.5rem] font-extrabold leading-[1.05] tracking-tight text-grafito [font-stretch:125%] sm:text-5xl">
+              Hola de nuevo
+            </h1>
+            <p className="mt-3 text-[15px] leading-relaxed text-grafito/55">
+              Ingresa con tu cuenta de administrador para ver los cobros, contratos y la flota.
+            </p>
 
-            <div className="space-y-3">
+            <form onSubmit={handleSubmit} className="mt-9 space-y-5">
               <div>
-                <label htmlFor="email" className="mb-1 block text-xs font-medium text-grafito/60">
+                <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-grafito">
                   Correo
                 </label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-grafito/30" />
-                  <input
-                    id="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="tu@correo.com"
-                    className="w-full rounded-xl border border-borde bg-fondo py-2.5 pl-9 pr-3 text-sm text-grafito outline-none transition-colors focus:border-cobre focus:ring-2 focus:ring-cobre/15"
-                  />
-                </div>
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={cargando}
+                  placeholder="tu@correo.com"
+                  className={CAMPO}
+                />
               </div>
+
               <div>
-                <label htmlFor="password" className="mb-1 block text-xs font-medium text-grafito/60">
+                <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-grafito">
                   Contraseña
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-grafito/30" />
                   <input
                     id="password"
                     type={mostrarPassword ? "text" : "password"}
@@ -134,114 +201,89 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border border-borde bg-fondo py-2.5 pl-9 pr-9 text-sm text-grafito outline-none transition-colors focus:border-cobre focus:ring-2 focus:ring-cobre/15"
+                    onKeyUp={revisarMayusculas}
+                    onKeyDown={revisarMayusculas}
+                    onBlur={() => setMayusculasActivas(false)}
+                    disabled={cargando}
+                    aria-describedby={mayusculasActivas ? "aviso-mayusculas" : undefined}
+                    className={`${CAMPO} pr-12`}
                   />
                   <button
                     type="button"
                     onClick={() => setMostrarPassword((v) => !v)}
                     aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-grafito/30 hover:text-grafito/60"
+                    aria-pressed={mostrarPassword}
+                    className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-grafito/40 transition-colors hover:text-grafito focus-visible:outline-2 focus-visible:outline-cobre"
                   >
-                    {mostrarPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {mostrarPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
                   </button>
                 </div>
+                {mayusculasActivas && (
+                  <p id="aviso-mayusculas" className="mt-1.5 text-xs font-medium text-cobre">
+                    Bloq Mayús está activado.
+                  </p>
+                )}
               </div>
-            </div>
 
-            {error && (
-              <p
-                role="alert"
-                className="rounded-lg bg-oxido/10 px-3 py-2 text-xs font-medium text-oxido"
-              >
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={cargando}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-amarillo py-3 text-sm font-bold text-grafito transition-opacity active:scale-[0.98] disabled:opacity-60"
-            >
-              {cargando ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Ingresando…
-                </>
-              ) : (
-                "Ingresar"
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-oxido/20 bg-oxido/5 px-4 py-3 text-sm text-oxido"
+                >
+                  {error}
+                </p>
               )}
-            </button>
 
-            <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-widest text-grafito/30">
-              <span className="h-px flex-1 bg-borde" />
-              o
-              <span className="h-px flex-1 bg-borde" />
-            </div>
+              <button
+                type="submit"
+                disabled={cargando}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amarillo text-[15px] font-bold text-grafito transition-[transform,opacity] hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito active:scale-[0.98] disabled:opacity-70"
+              >
+                {cargando ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Ingresando…
+                  </>
+                ) : (
+                  "Ingresar"
+                )}
+              </button>
+            </form>
 
-            <button
-              type="button"
-              onClick={contactarSoporte}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/30 bg-whatsapp/5 py-3 text-sm font-bold text-whatsapp active:scale-[0.98]"
-            >
-              <WhatsAppIcon className="h-4 w-4" /> Contactar con soporte
-            </button>
-          </motion.form>
-
-          <p className="mt-5 text-center text-[11px] text-grafito/30">
-            © {new Date().getFullYear()} Wally Motors. Todos los derechos reservados.
-          </p>
-        </div>
-      </div>
-
-      {/* ── Columna de imagen — oculta en móvil, visible desde lg ──
-          Fondo blanco puro (pedido explícito, sin degradados ni color
-          de marca de fondo) — el recuadro interior respeta la
-          proporción real del archivo (3:2) para que la imagen toque
-          los 4 bordes del recorte: solo así el zoom recorta el marco
-          negro del archivo por igual en todo el contorno. El resto del
-          panel suma una frase de valor y 3 puntos clave para que no
-          quede solo el logo flotando en blanco. */}
-      <div className="relative hidden w-1/2 flex-col items-center justify-center gap-10 bg-white px-12 lg:flex">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="flex flex-col items-center text-center"
-        >
-          <div className="relative aspect-[3/2] w-52 overflow-hidden rounded-2xl shadow-card">
-            <Image
-              src="/img/logo.png"
-              alt=""
-              fill
-              sizes="208px"
-              className="scale-110 object-cover"
-              priority
-            />
+            <p className="mt-8 text-sm text-grafito/55">
+              ¿No puedes entrar?{" "}
+              <button
+                type="button"
+                onClick={contactarSoporte}
+                className="inline-flex items-center gap-1.5 font-semibold text-grafito underline decoration-grafito/25 underline-offset-4 transition-colors hover:decoration-grafito focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobre"
+              >
+                <WhatsAppIcon className="h-4 w-4 text-whatsapp" />
+                Escríbenos por WhatsApp
+              </button>
+            </p>
           </div>
-          <p className="mt-6 max-w-sm text-sm text-grafito/50">
-            Gestión integral de alquiler y venta de mototaxis: clientes, contratos, cobros y flota
-            en un solo lugar.
-          </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: "easeOut", delay: 0.1 }}
-          className="grid w-full max-w-sm gap-3"
-        >
-          {CARACTERISTICAS.map(({ icono: Icono, texto }) => (
-            <div
-              key={texto}
-              className="flex items-center gap-3 rounded-xl border border-borde bg-fondo px-4 py-3"
-            >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-cobre/10 text-cobre">
-                <Icono className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-semibold text-grafito/70">{texto}</span>
-            </div>
-          ))}
-        </motion.div>
-      </div>
+        <p className="text-xs text-grafito/35">
+          © {new Date().getFullYear()} Wally Motors
+        </p>
+      </main>
+
+      {/* ── Panel de escritorio ──
+          Fondo blanco puro (pedido explícito, sin degradados ni color de
+          marca de fondo). En vez de una lista de "características", muestra
+          la pieza que define al sistema: el calendario de pagos. */}
+      <aside className="hidden flex-1 items-center justify-center border-l border-borde bg-white px-16 lg:flex">
+        <div className="w-full max-w-[460px]">
+          <p className="max-w-[24ch] text-[1.75rem] font-extrabold leading-tight tracking-tight text-grafito [font-stretch:115%]">
+            Cada cuota, en su día.
+          </p>
+          <p className="mb-10 mt-3 max-w-[42ch] text-[15px] leading-relaxed text-grafito/55">
+            El calendario de cada contrato muestra quién está al día y quién se atrasó, sin cuadernos
+            ni capturas.
+          </p>
+          <CalendarioIlustrativo />
+        </div>
+      </aside>
     </div>
   );
 }

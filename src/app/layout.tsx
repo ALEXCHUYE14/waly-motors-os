@@ -7,6 +7,9 @@ import "./globals.css";
 const archivo = Archivo({
   subsets: ["latin"],
   variable: "--font-archivo",
+  // Eje de ancho de Archivo: permite la versión expandida (font-stretch)
+  // que usan los titulares del login, sin cargar otra familia.
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {

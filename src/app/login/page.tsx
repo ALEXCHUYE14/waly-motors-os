@@ -19,9 +19,11 @@ const MESES = [
 ];
 
 // Clases compartidas de los dos campos — mismo alto (48 px) que un
-// botón táctil cómodo, borde que se vuelve cobre al enfocar.
+// botón táctil cómodo, borde que se vuelve cobre al enfocar. La letra es
+// de 16 px a propósito: con menos, Safari en iPhone hace zoom automático
+// al tocar el campo y descuadra la pantalla.
 const CAMPO =
-  "h-12 w-full rounded-xl border border-borde bg-tarjeta px-4 text-[15px] text-grafito outline-none transition-colors placeholder:text-grafito/30 focus:border-cobre focus:ring-4 focus:ring-cobre/10 disabled:opacity-60";
+  "h-12 w-full rounded-xl border border-borde bg-tarjeta px-4 text-base text-grafito outline-none transition-colors placeholder:text-grafito/30 focus:border-cobre focus:ring-4 focus:ring-cobre/10 disabled:opacity-60";
 
 /**
  * Calendario ilustrativo del panel de escritorio: el mes actual con los
@@ -145,27 +147,35 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-dvh bg-fondo">
       {/* ── Formulario ── */}
-      <main className="flex w-full flex-col px-6 pb-8 pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-10 lg:w-[46%] lg:px-16 xl:px-24">
-        {/* El recuadro respeta la proporción real del archivo (3:2) y el
-            zoom recorta el marco negro del logo por igual en los 4 lados. */}
-        <div className="relative aspect-[3/2] w-28 overflow-hidden rounded-xl bg-white shadow-card">
-          <Image
-            src="/img/logo.png"
-            alt="Wally Motors"
-            fill
-            sizes="112px"
-            className="scale-110 object-cover"
-            priority
-          />
-        </div>
+      {/* Márgenes con `env(safe-area-inset-*)`: el layout usa
+          `viewport-fit=cover` y barra de estado translúcida en iPhone, así
+          que sin esto el logo quedaría bajo el notch / Dynamic Island y el
+          pie bajo la barra de gestos (iPhone y Android con navegación por
+          gestos). En tablet la columna se centra; desde `lg` se alinea a
+          la izquierda junto al panel del calendario. */}
+      <main className="flex w-full flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-[max(1.75rem,env(safe-area-inset-top))] sm:px-10 sm:pt-10 lg:w-[46%] lg:px-16 xl:px-24">
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col lg:mx-0">
+          {/* El recuadro respeta la proporción real del archivo (3:2) y el
+              zoom recorta el marco negro del logo por igual en los 4 lados. */}
+          <div className="relative aspect-[3/2] w-24 shrink-0 overflow-hidden rounded-xl bg-white shadow-card sm:w-28">
+            <Image
+              src="/img/logo.png"
+              alt="Wally Motors"
+              fill
+              sizes="112px"
+              className="scale-110 object-cover"
+              priority
+            />
+          </div>
 
-        <div className="flex flex-1 flex-col justify-center py-10">
-          <div className="w-full max-w-[380px]">
-            <h1 className="text-[2.5rem] font-extrabold leading-[1.05] tracking-tight text-grafito [font-stretch:125%] sm:text-5xl">
-              Hola de nuevo
+          <div className="flex flex-1 flex-col justify-center py-8 sm:py-12">
+            {/* Tamaño fluido: llena el ancho en un iPhone SE (320 px) sin
+                cortarse y no crece de más en pantallas grandes. */}
+            <h1 className="text-[clamp(2rem,9vw,3rem)] font-extrabold leading-[1.05] tracking-tight text-grafito [font-stretch:125%]">
+              Ingresa a tu panel
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-grafito/55">
-              Ingresa con tu cuenta de administrador para ver los cobros, contratos y la flota.
+              Usa tu cuenta de administrador para gestionar cobros, contratos y la flota de Wally Motors.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-9 space-y-5">
@@ -175,7 +185,9 @@ export default function LoginPage() {
                 </label>
                 <input
                   id="email"
+                  name="email"
                   type="email"
+                  enterKeyHint="next"
                   required
                   autoComplete="email"
                   inputMode="email"
@@ -196,7 +208,12 @@ export default function LoginPage() {
                 <div className="relative">
                   <input
                     id="password"
+                    name="password"
                     type={mostrarPassword ? "text" : "password"}
+                    enterKeyHint="go"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
                     autoComplete="current-password"
                     value={password}
@@ -213,7 +230,7 @@ export default function LoginPage() {
                     onClick={() => setMostrarPassword((v) => !v)}
                     aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                     aria-pressed={mostrarPassword}
-                    className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-grafito/40 transition-colors hover:text-grafito focus-visible:outline-2 focus-visible:outline-cobre"
+                    className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-grafito/40 transition-colors hover:text-grafito focus-visible:outline-2 focus-visible:outline-cobre"
                   >
                     {mostrarPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
                   </button>
@@ -237,7 +254,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={cargando}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amarillo text-[15px] font-bold text-grafito transition-[transform,opacity] hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito active:scale-[0.98] disabled:opacity-70"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amarillo text-base font-bold text-grafito transition-[transform,opacity] hover:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grafito active:scale-[0.98] disabled:opacity-70"
               >
                 {cargando ? (
                   <>
@@ -249,23 +266,26 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <p className="mt-8 text-sm text-grafito/55">
-              ¿No puedes entrar?{" "}
+            {/* `flex-wrap`: en pantallas angostas el enlace baja a su propia
+                línea en vez de partirse; `min-h-11` (44 px) es el área
+                táctil mínima recomendada por Apple y Google. */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-1.5 text-sm text-grafito/55">
+              <span>¿No puedes entrar?</span>
               <button
                 type="button"
                 onClick={contactarSoporte}
-                className="inline-flex items-center gap-1.5 font-semibold text-grafito underline decoration-grafito/25 underline-offset-4 transition-colors hover:decoration-grafito focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobre"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md font-semibold text-grafito underline decoration-grafito/25 underline-offset-4 transition-colors hover:decoration-grafito focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobre"
               >
-                <WhatsAppIcon className="h-4 w-4 text-whatsapp" />
+                <WhatsAppIcon className="h-4 w-4 shrink-0 text-whatsapp" />
                 Escríbenos por WhatsApp
               </button>
-            </p>
+            </div>
           </div>
-        </div>
 
-        <p className="text-xs text-grafito/35">
-          © {new Date().getFullYear()} Wally Motors
-        </p>
+          <p className="text-xs text-grafito/35">
+            © {new Date().getFullYear()} Wally Motors
+          </p>
+        </div>
       </main>
 
       {/* ── Panel de escritorio ──

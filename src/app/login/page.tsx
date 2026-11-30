@@ -155,9 +155,11 @@ export default function LoginPage() {
           la izquierda junto al panel del calendario. */}
       <main className="flex w-full flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-[max(1.75rem,env(safe-area-inset-top))] sm:px-10 sm:pt-10 lg:w-[46%] lg:px-16 xl:px-24">
         <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col lg:mx-0">
-          {/* El recuadro respeta la proporción real del archivo (3:2) y el
-              zoom recorta el marco negro del logo por igual en los 4 lados. */}
-          <div className="relative aspect-[3/2] w-24 shrink-0 overflow-hidden rounded-xl bg-white shadow-card sm:w-28">
+          {/* Logo arriba a la izquierda — solo en escritorio (`lg`), donde
+              acompaña al panel de la foto. El recuadro respeta la proporción
+              real del archivo (3:2) y el zoom recorta el marco negro del
+              logo por igual en los 4 lados. */}
+          <div className="relative hidden aspect-[3/2] w-28 shrink-0 overflow-hidden rounded-xl bg-white shadow-card lg:block">
             <Image
               src="/img/logo.png"
               alt="Wally Motors"
@@ -169,12 +171,28 @@ export default function LoginPage() {
           </div>
 
           <div className="flex flex-1 flex-col justify-center py-8 sm:py-12">
+            {/* Celular y tablet (pedido del cliente): el logo va centrado,
+                justo encima del titular, en vez de quedar suelto en la
+                esquina. Mismo archivo y mismo `sizes` que el de escritorio,
+                así el navegador lo descarga una sola vez. */}
+            <div className="relative mx-auto mb-6 aspect-[3/2] w-32 shrink-0 overflow-hidden rounded-xl bg-white shadow-card lg:hidden">
+              <Image
+                src="/img/logo.png"
+                alt="Wally Motors"
+                fill
+                sizes="112px"
+                className="scale-110 object-cover"
+                priority
+              />
+            </div>
+
             {/* Tamaño contenido (pedido del cliente: el titular grande no se
-                veía bien): 26 px en celular, 30 px desde tablet. */}
-            <h1 className="text-[1.625rem] font-extrabold leading-tight tracking-tight text-grafito [font-stretch:115%] sm:text-[1.875rem]">
+                veía bien): 26 px en celular, 30 px desde tablet. Centrado en
+                celular para alinearse con el logo de arriba. */}
+            <h1 className="text-center text-[1.625rem] font-extrabold leading-tight tracking-tight text-grafito [font-stretch:115%] sm:text-[1.875rem] lg:text-left">
               Ingresa a tu panel
             </h1>
-            <p className="mt-2 text-[15px] leading-relaxed text-grafito/55">
+            <p className="mt-2 text-center text-[15px] leading-relaxed text-grafito/55 lg:text-left">
               Usa tu cuenta de administrador para gestionar cobros, contratos y la flota de Wally Motors.
             </p>
 
@@ -269,7 +287,7 @@ export default function LoginPage() {
             {/* `flex-wrap`: en pantallas angostas el enlace baja a su propia
                 línea en vez de partirse; `min-h-11` (44 px) es el área
                 táctil mínima recomendada por Apple y Google. */}
-            <div className="mt-6 flex flex-wrap items-center gap-x-1.5 text-sm text-grafito/55">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-grafito/55 lg:justify-start">
               <span>¿No puedes entrar?</span>
               <button
                 type="button"
@@ -282,7 +300,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="text-xs text-grafito/35">
+          <p className="text-center text-xs text-grafito/35 lg:text-left">
             © {new Date().getFullYear()} Wally Motors
           </p>
         </div>

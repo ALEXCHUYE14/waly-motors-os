@@ -43,7 +43,7 @@ function CalendarioIlustrativo() {
     setHoy(new Date());
   }, []);
 
-  if (!hoy) return <div className="aspect-[7/6.4] w-full" />;
+  if (!hoy) return <div className="aspect-[7/7.2] w-full" />;
 
   const anio = hoy.getFullYear();
   const mes = hoy.getMonth();
@@ -57,11 +57,11 @@ function CalendarioIlustrativo() {
 
   return (
     <div aria-hidden="true" className="w-full">
-      <div className="mb-4 flex items-baseline justify-between">
-        <p className="text-lg font-extrabold text-grafito">
+      <div className="mb-3 flex items-baseline justify-between">
+        <p className="text-sm font-extrabold text-grafito">
           {MESES[mes]} <span className="font-medium text-grafito/40">{anio}</span>
         </p>
-        <div className="flex items-center gap-4 text-xs text-grafito/50">
+        <div className="flex items-center gap-3 text-[11px] text-grafito/50">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Pagado
           </span>
@@ -71,9 +71,9 @@ function CalendarioIlustrativo() {
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-2 text-center">
+      <div className="grid grid-cols-7 gap-1 text-center">
         {DIAS_SEMANA.map((d, i) => (
-          <span key={i} className="pb-1 text-[11px] font-semibold text-grafito/30">
+          <span key={i} className="pb-0.5 text-[10px] font-semibold text-grafito/30">
             {d}
           </span>
         ))}
@@ -88,7 +88,7 @@ function CalendarioIlustrativo() {
               animate={pagado ? { backgroundColor: "rgba(16,185,129,0.15)" } : undefined}
               transition={{ delay: 0.25 + dia * 0.035, duration: 0.25, ease: "easeOut" }}
               className={
-                "grid aspect-square place-items-center rounded-xl text-sm tabular-nums " +
+                "grid aspect-square place-items-center rounded-lg text-xs tabular-nums " +
                 (pagado
                   ? "font-bold text-emerald-600"
                   : esHoy
@@ -169,12 +169,12 @@ export default function LoginPage() {
           </div>
 
           <div className="flex flex-1 flex-col justify-center py-8 sm:py-12">
-            {/* Tamaño fluido: llena el ancho en un iPhone SE (320 px) sin
-                cortarse y no crece de más en pantallas grandes. */}
-            <h1 className="text-[clamp(2rem,9vw,3rem)] font-extrabold leading-[1.05] tracking-tight text-grafito [font-stretch:125%]">
+            {/* Tamaño contenido (pedido del cliente: el titular grande no se
+                veía bien): 26 px en celular, 30 px desde tablet. */}
+            <h1 className="text-[1.625rem] font-extrabold leading-tight tracking-tight text-grafito [font-stretch:115%] sm:text-[1.875rem]">
               Ingresa a tu panel
             </h1>
-            <p className="mt-3 text-[15px] leading-relaxed text-grafito/55">
+            <p className="mt-2 text-[15px] leading-relaxed text-grafito/55">
               Usa tu cuenta de administrador para gestionar cobros, contratos y la flota de Wally Motors.
             </p>
 
@@ -289,19 +289,40 @@ export default function LoginPage() {
       </main>
 
       {/* ── Panel de escritorio ──
-          Fondo blanco puro (pedido explícito, sin degradados ni color de
-          marca de fondo). En vez de una lista de "características", muestra
-          la pieza que define al sistema: el calendario de pagos. */}
-      <aside className="hidden flex-1 items-center justify-center border-l border-borde bg-white px-16 lg:flex">
-        <div className="w-full max-w-[460px]">
-          <p className="max-w-[24ch] text-[1.75rem] font-extrabold leading-tight tracking-tight text-grafito [font-stretch:115%]">
-            Cada cuota, en su día.
-          </p>
-          <p className="mb-10 mt-3 max-w-[42ch] text-[15px] leading-relaxed text-grafito/55">
-            El calendario de cada contrato muestra quién está al día y quién se atrasó, sin cuadernos
-            ni capturas.
-          </p>
-          <CalendarioIlustrativo />
+          Foto real de la flota de fondo (pedido del cliente). La capa
+          oscura existe solo para que el titular blanco se lea sobre la
+          foto; el calendario va en una tarjeta compacta abajo a la derecha
+          para no tapar los mototaxis.
+          Solo se muestra desde `lg`: en celular el panel está oculto y
+          `next/image` (carga diferida por defecto) no descarga la foto,
+          así el login sigue liviano con datos móviles. */}
+      <aside className="relative hidden flex-1 overflow-hidden bg-grafito lg:block">
+        <Image
+          src="/img/mototaxis-login.jpg"
+          alt=""
+          fill
+          sizes="54vw"
+          className="object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-grafito/80 via-grafito/15 to-grafito/40"
+        />
+
+        <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">
+          <div>
+            <p className="max-w-[24ch] text-[1.75rem] font-extrabold leading-tight tracking-tight text-white [font-stretch:115%]">
+              Cada cuota, en su día.
+            </p>
+            <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-white/80">
+              El calendario de cada contrato muestra quién está al día y quién se atrasó, sin cuadernos
+              ni capturas.
+            </p>
+          </div>
+
+          <div className="ml-auto w-full max-w-[300px] rounded-2xl bg-white/95 p-5 shadow-2xl backdrop-blur-sm">
+            <CalendarioIlustrativo />
+          </div>
         </div>
       </aside>
     </div>

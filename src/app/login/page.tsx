@@ -19,11 +19,11 @@ const MESES = [
 ];
 
 // Clases compartidas de los dos campos — mismo alto (48 px) que un
-// botón táctil cómodo, borde que se vuelve cobre al enfocar. La letra es
+// botón táctil cómodo, borde que se vuelve azul al enfocar. La letra es
 // de 16 px a propósito: con menos, Safari en iPhone hace zoom automático
 // al tocar el campo y descuadra la pantalla.
 const CAMPO =
-  "h-12 w-full rounded-xl border border-borde bg-tarjeta px-4 text-base text-grafito outline-none transition-colors placeholder:text-grafito/30 focus:border-cobre focus:ring-4 focus:ring-cobre/10 disabled:opacity-60";
+  "h-12 w-full rounded-xl border border-borde bg-tarjeta px-4 text-base text-grafito outline-none transition-colors placeholder:text-grafito/50 focus:border-azul focus:ring-4 focus:ring-azul/10 disabled:opacity-60";
 
 /**
  * Calendario ilustrativo del panel de escritorio: el mes actual con los
@@ -59,9 +59,9 @@ function CalendarioIlustrativo() {
     <div aria-hidden="true" className="w-full">
       <div className="mb-3 flex items-baseline justify-between">
         <p className="text-sm font-extrabold text-grafito">
-          {MESES[mes]} <span className="font-medium text-grafito/40">{anio}</span>
+          {MESES[mes]} <span className="font-medium text-grafito/60">{anio}</span>
         </p>
-        <div className="flex items-center gap-3 text-[11px] text-grafito/50">
+        <div className="flex items-center gap-3 text-[11px] text-grafito/65">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Pagado
           </span>
@@ -73,7 +73,7 @@ function CalendarioIlustrativo() {
 
       <div className="grid grid-cols-7 gap-1 text-center">
         {DIAS_SEMANA.map((d, i) => (
-          <span key={i} className="pb-0.5 text-[10px] font-semibold text-grafito/30">
+          <span key={i} className="pb-0.5 text-[10px] font-semibold text-grafito/50">
             {d}
           </span>
         ))}
@@ -90,10 +90,10 @@ function CalendarioIlustrativo() {
               className={
                 "grid aspect-square place-items-center rounded-lg text-xs tabular-nums " +
                 (pagado
-                  ? "font-bold text-emerald-600"
+                  ? "font-bold text-emerald-700"
                   : esHoy
                     ? "font-bold text-grafito ring-2 ring-inset ring-amarillo"
-                    : "text-grafito/35")
+                    : "text-grafito/50")
               }
             >
               {dia}
@@ -192,7 +192,7 @@ export default function LoginPage() {
             <h1 className="text-center text-[1.625rem] font-extrabold leading-tight tracking-tight text-grafito [font-stretch:115%] sm:text-[1.875rem] lg:text-left">
               Ingresa a tu panel
             </h1>
-            <p className="mt-2 text-center text-[15px] leading-relaxed text-grafito/55 lg:text-left">
+            <p className="mt-2 text-center text-[15px] leading-relaxed text-grafito/65 lg:text-left">
               Usa tu cuenta de administrador para gestionar cobros, contratos y la flota de Wally Motors.
             </p>
 
@@ -248,13 +248,13 @@ export default function LoginPage() {
                     onClick={() => setMostrarPassword((v) => !v)}
                     aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                     aria-pressed={mostrarPassword}
-                    className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-grafito/40 transition-colors hover:text-grafito focus-visible:outline-2 focus-visible:outline-cobre"
+                    className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-grafito/60 transition-colors hover:text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                   >
                     {mostrarPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
                   </button>
                 </div>
                 {mayusculasActivas && (
-                  <p id="aviso-mayusculas" className="mt-1.5 text-xs font-medium text-cobre">
+                  <p id="aviso-mayusculas" className="mt-1.5 text-xs font-medium text-azul">
                     Bloq Mayús está activado.
                   </p>
                 )}
@@ -287,12 +287,12 @@ export default function LoginPage() {
             {/* `flex-wrap`: en pantallas angostas el enlace baja a su propia
                 línea en vez de partirse; `min-h-11` (44 px) es el área
                 táctil mínima recomendada por Apple y Google. */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-grafito/55 lg:justify-start">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-grafito/65 lg:justify-start">
               <span>¿No puedes entrar?</span>
               <button
                 type="button"
                 onClick={contactarSoporte}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-md font-semibold text-grafito underline decoration-grafito/25 underline-offset-4 transition-colors hover:decoration-grafito focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobre"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md font-semibold text-grafito underline decoration-grafito/25 underline-offset-4 transition-colors hover:decoration-grafito focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul"
               >
                 <WhatsAppIcon className="h-4 w-4 shrink-0 text-whatsapp" />
                 Escríbenos por WhatsApp
@@ -300,7 +300,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="text-center text-xs text-grafito/35 lg:text-left">
+          <p className="text-center text-xs text-grafito/50 lg:text-left">
             © {new Date().getFullYear()} Wally Motors
           </p>
         </div>

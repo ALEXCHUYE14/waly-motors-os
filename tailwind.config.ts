@@ -8,18 +8,23 @@ const config: Config = {
         sans: ["var(--font-archivo)", "system-ui", "sans-serif"],
       },
       colors: {
-        // "Blanco Taller + Cobre" — sistema de diseño claro único (sin modo oscuro).
-        fondo: "#F9F9F7", // fondo de página
+        // "Los tres toldos": la paleta sale de la foto real de la flota
+        // (mototaxi amarilla, roja y azul) más el negro del logo.
+        // Sistema claro único (sin modo oscuro).
+        fondo: "#F1F3F6", // fondo de página, gris cromo claro
         tarjeta: "#FFFFFF", // superficie de tarjetas / inputs
-        borde: "#EAE7E1", // bordes sutiles de tarjetas / inputs
-        grafito: "#201F1D", // texto principal — casi negro cálido, nunca gris plano
-        cobre: "#C97B3D", // acento de marca — nav activo, botones secundarios, iconografía
-        amarillo: "#FFC400", // reservado al CTA "Cobrar" y confirmaciones clave
-        oxido: "#C4472B", // alerta / mora / peligro
-        whatsapp: "#25D366", // verde oficial de marca — solo para el botón de WhatsApp
+        borde: "#DBE0E8", // bordes de tarjetas / inputs
+        grafito: "#16181D", // negro del logo: texto, sidebar y tablero
+        azul: "#1F3F9E", // toldo azul: navegación activa y acciones secundarias
+        amarillo: "#FFC400", // toldo amarillo: reservado a "Cobrar" y confirmaciones clave
+        oxido: "#C3231C", // toldo rojo: alerta / mora / peligro
+        whatsapp: {
+          DEFAULT: "#25D366", // verde oficial de marca (ícono y botón lleno)
+          oscuro: "#0B6B35", // mismo verde, legible como texto sobre blanco
+        },
       },
       boxShadow: {
-        card: "0 1px 2px 0 rgb(32 31 29 / 0.04), 0 1px 8px -2px rgb(32 31 29 / 0.06)",
+        card: "0 1px 2px 0 rgb(22 24 29 / 0.05)",
       },
     },
   },

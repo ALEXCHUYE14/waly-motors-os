@@ -3,25 +3,62 @@
 @tailwind utilities;
 
 /* Colores de marca: definidos una sola vez en tailwind.config.ts
-   (fondo / tarjeta / borde / grafito / cobre / amarillo / oxido / whatsapp).
+   (fondo / tarjeta / borde / grafito / azul / amarillo / oxido / whatsapp).
    Sistema claro único — no hay modo oscuro. Usar siempre las clases
    Tailwind (bg-tarjeta, text-grafito, border-borde...), nunca hex sueltos
    ni variables CSS duplicadas. */
 
 html {
   -webkit-tap-highlight-color: transparent;
-  background-color: #f9f9f7;
+  background-color: theme("colors.fondo");
 }
 
 body {
   font-family: var(--font-archivo), system-ui, sans-serif;
 }
 
+@layer base {
+  /* Foco de teclado visible en todo el sistema; las clases
+     `focus-visible:outline-*` de cada componente lo pueden ajustar. */
+  :focus-visible {
+    outline: 2px solid theme("colors.azul");
+    outline-offset: 2px;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+/* Encendido del tacómetro: al abrir el Dashboard las marcas se prenden en
+   cadena y vuelven a su valor real, como un tablero al girar la llave. */
+@keyframes encendido {
+  0%, 100% { fill: var(--marca); }
+  45% { fill: theme("colors.amarillo"); }
+}
+
+.marca-tacometro {
+  fill: var(--marca);
+  animation: encendido 0.7s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Scrollbar discreto en desktop */
 @media (min-width: 1024px) {
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb {
-    background: rgb(32 31 29 / 0.15);
+    background: rgb(22 24 29 / 0.2);
     border-radius: 4px;
   }
 }

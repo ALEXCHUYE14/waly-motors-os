@@ -168,27 +168,27 @@ export function ListaClientes() {
   const clientes = useClientes(termino);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+    <div className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-black uppercase tracking-tight text-grafito">Clientes</h1>
+        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight [font-stretch:112%] text-grafito">Clientes</h1>
         <button
           type="button"
           onClick={() => router.push("/clientes/nuevo")}
-          className="flex items-center gap-1.5 rounded-xl bg-cobre px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98]"
+          className="flex items-center gap-1.5 rounded-xl bg-azul px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98]"
         >
           <Plus className="h-4 w-4" strokeWidth={3} /> Registrar
         </button>
       </header>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-grafito/30" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-grafito/50" />
         <input
           type="search"
           value={termino}
           onChange={(e) => setTermino(e.target.value)}
           placeholder="Buscar por nombre o documento…"
           aria-label="Buscar cliente"
-          className="w-full rounded-2xl border border-borde bg-tarjeta py-3.5 pl-11 pr-4 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+          className="w-full rounded-xl border border-borde bg-tarjeta py-3.5 pl-11 pr-4 text-grafito focus-visible:outline-2 focus-visible:outline-azul"
         />
       </div>
 
@@ -199,7 +199,7 @@ export function ListaClientes() {
           ))}
         </div>
       ) : clientes.data && clientes.data.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-3">
           {clientes.data.map((c) => (
             <li key={c.id}>
               <button
@@ -211,13 +211,13 @@ export function ListaClientes() {
                   {c.fotoFirmada ? (
                     <Image src={c.fotoFirmada} alt="" fill className="object-cover" sizes="44px" />
                   ) : (
-                    <UserRound className="m-auto h-full w-5 text-grafito/30" />
+                    <UserRound className="m-auto h-full w-5 text-grafito/50" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold text-grafito">{c.nombre_completo}</span>
-                  <span className="block text-xs text-grafito/50">
-                    {c.tipo_documento} <span className="font-mono">{c.numero_documento}</span>
+                  <span className="block text-xs text-grafito/65">
+                    {c.tipo_documento} <span className="tabular-nums">{c.numero_documento}</span>
                     {c.telefono && ` · ${c.telefono}`}
                   </span>
                 </span>
@@ -226,7 +226,7 @@ export function ListaClientes() {
           ))}
         </ul>
       ) : (
-        <p className="rounded-2xl border border-dashed border-borde p-6 text-center text-sm text-grafito/50">
+        <p className="rounded-2xl border border-dashed border-borde p-6 text-center text-sm text-grafito/65">
           {termino ? `Sin resultados para «${termino}».` : "Aún no hay clientes registrados."}
         </p>
       )}
@@ -306,17 +306,17 @@ export function FormularioCliente({ id }: { id?: string }) {
   }
 
   const campo =
-    "mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo";
-  const etiqueta = "text-[11px] font-semibold uppercase tracking-widest text-grafito/40";
+    "mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-azul";
+  const etiqueta = "text-[13px] font-semibold text-grafito/70";
   const fotoActual = preview ?? fotoFirmada;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto max-w-md space-y-5 p-4 sm:p-6"
+      className="mx-auto max-w-xl space-y-5 p-4 sm:p-6"
     >
-      <h1 className="text-lg font-black uppercase tracking-tight text-grafito">
+      <h1 className="text-lg font-extrabold tracking-tight [font-stretch:112%] text-grafito">
         {id ? "Editar cliente" : "Nuevo cliente"}
       </h1>
 
@@ -339,12 +339,12 @@ export function FormularioCliente({ id }: { id?: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={fotoActual} alt="Foto del cliente" className="h-full w-full object-cover" />
         ) : (
-          <span className="grid h-full w-full place-items-center text-grafito/30">
+          <span className="grid h-full w-full place-items-center text-grafito/50">
             <Camera className="h-7 w-7" />
           </span>
         )}
       </button>
-      <p className="text-center text-xs text-grafito/50">
+      <p className="text-center text-xs text-grafito/65">
         Toca para tomar una foto o elegir de la galería — del cliente o de su {tipoDoc}.
       </p>
 
@@ -362,8 +362,8 @@ export function FormularioCliente({ id }: { id?: string }) {
                 className={cn(
                   "rounded-xl border py-2 text-xs font-bold",
                   tipoDoc === t
-                    ? "border-cobre bg-cobre/10 text-cobre"
-                    : "border-borde text-grafito/50",
+                    ? "border-azul bg-azul/10 text-azul"
+                    : "border-borde bg-tarjeta text-grafito/70",
                 )}
               >
                 {t}
@@ -385,7 +385,7 @@ export function FormularioCliente({ id }: { id?: string }) {
             maxLength={tipoDoc === "DNI" ? 8 : 11}
             value={numDoc}
             onChange={(e) => setNumDoc(e.target.value.replace(/\D/g, ""))}
-            className={cn(campo, "font-mono font-bold")}
+            className={cn(campo, "tabular-nums font-bold")}
           />
         </div>
       </div>
@@ -402,7 +402,7 @@ export function FormularioCliente({ id }: { id?: string }) {
           )}
         </label>
         <div className="mt-1 flex">
-          <span className="flex items-center rounded-l-2xl border border-r-0 border-borde bg-fondo px-3 font-mono text-sm font-bold text-grafito">
+          <span className="flex items-center rounded-l-2xl border border-r-0 border-borde bg-fondo px-3 tabular-nums text-sm font-bold text-grafito">
             +51
           </span>
           <input
@@ -412,7 +412,7 @@ export function FormularioCliente({ id }: { id?: string }) {
             value={telefono}
             onChange={(e) => setTelefono(e.target.value.replace(/\D/g, ""))}
             placeholder="987654321"
-            className="w-full rounded-r-2xl border border-borde bg-tarjeta px-4 py-3 font-mono text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+            className="w-full rounded-r-2xl border border-borde bg-tarjeta px-4 py-3 tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
           />
         </div>
       </div>

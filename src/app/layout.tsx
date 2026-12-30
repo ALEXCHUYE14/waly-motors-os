@@ -16,6 +16,10 @@ export const metadata: Metadata = {
   title: "Wally Motors OS",
   description: "Gestión de alquiler y venta de mototaxis — Waldir Yarlequé",
   manifest: "/manifest.json",
+  icons: {
+    icon: [{ url: "/favicon-32x32.png", sizes: "32x32" }, { url: "/icons/icon-192.png", sizes: "192x192" }],
+    apple: "/icons/apple-touch-icon.png",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -24,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F9F9F7",
+  themeColor: "#16181D",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

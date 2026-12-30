@@ -35,6 +35,7 @@ import { supabase, soles, type MetodoPago } from "@/lib/supabase";
 import { useRegistrarPago } from "@/features/pagos/hooks/use-registrar-pago";
 import { generarComprobantePago, compartirComprobante, type ResultadoComprobante } from "@/lib/comprobante";
 import { enviarCalendarioContrato } from "@/lib/calendario-imagen";
+import { Placa } from "@/components/ui/placa";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn, urlFirmadas, mensajeError, comprimirImagen } from "@/lib/utils";
 
@@ -445,16 +446,16 @@ export default function RegistroExpress() {
         <span
           className={cn(
             "grid h-20 w-20 place-items-center rounded-3xl",
-            offline ? "bg-amarillo/20 text-grafito" : "bg-emerald-500/15 text-emerald-500",
+            offline ? "bg-amarillo/20 text-grafito" : "bg-emerald-500/15 text-emerald-700",
           )}
         >
           {offline ? <CloudOff className="h-10 w-10" /> : <Check className="h-10 w-10" strokeWidth={3} />}
         </span>
 
-        <h1 className="text-xl font-black uppercase tracking-tight text-grafito">
+        <h1 className="text-xl font-extrabold tracking-tight [font-stretch:112%] text-grafito">
           {offline ? "Cobro guardado sin señal" : "Pago registrado"}
         </h1>
-        <p className="text-sm text-grafito/50">
+        <p className="text-sm text-grafito/65">
           {offline
             ? `Se enviará automáticamente cuando vuelva la conexión. Pendientes en cola: ${registrar.pendientesEnCola}.`
             : `${soles.format(montoNum)} de ${seleccion?.nombre_completo} vía ${LABEL_METODO[metodo]}.`}
@@ -466,20 +467,20 @@ export default function RegistroExpress() {
               type="button"
               onClick={() => void enviarComprobante()}
               disabled={enviandoComprobante}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-cobre bg-cobre/10 py-3 text-sm font-bold text-cobre active:scale-[0.98] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-azul bg-azul/10 py-3 text-sm font-bold text-azul active:scale-[0.98] disabled:opacity-50"
             >
               <Share2 className="h-4 w-4" />
               {enviandoComprobante ? "Generando comprobante…" : "Enviar comprobante"}
             </button>
             {estadoComprobante && (
-              <p className="text-xs text-grafito/50">{MENSAJE_COMPROBANTE[estadoComprobante]}</p>
+              <p className="text-xs text-grafito/65">{MENSAJE_COMPROBANTE[estadoComprobante]}</p>
             )}
 
             {/* Sin señal el cobro aún no está en el servidor: la imagen
                 saldría sin este pago, así que no se ofrece hasta que se
                 sincronice (se puede enviar luego desde el contrato). */}
             {offline ? (
-              <p className="text-xs text-grafito/50">
+              <p className="text-xs text-grafito/65">
                 El calendario en imagen se podrá enviar desde el contrato cuando el cobro se sincronice.
               </p>
             ) : (
@@ -488,12 +489,12 @@ export default function RegistroExpress() {
                   type="button"
                   onClick={() => void enviarCalendario()}
                   disabled={enviandoCalendario}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/30 bg-whatsapp/5 py-3 text-sm font-bold text-whatsapp active:scale-[0.98] disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/30 bg-whatsapp/5 py-3 text-sm font-bold text-whatsapp-oscuro active:scale-[0.98] disabled:opacity-50"
                 >
                   <WhatsAppIcon className="h-4 w-4" />
                   {enviandoCalendario ? "Generando calendario…" : "Enviar calendario por WhatsApp"}
                 </button>
-                {avisoCalendario && <p className="text-xs text-grafito/50">{avisoCalendario}</p>}
+                {avisoCalendario && <p className="text-xs text-grafito/65">{avisoCalendario}</p>}
               </>
             )}
           </div>
@@ -520,7 +521,7 @@ export default function RegistroExpress() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-5 p-4 sm:p-6">
+    <div className="mx-auto max-w-xl space-y-5 p-4 sm:p-6">
       {/* Encabezado */}
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -529,12 +530,12 @@ export default function RegistroExpress() {
               type="button"
               onClick={() => setPaso((p) => (p - 1) as 1 | 2)}
               aria-label="Volver al paso anterior"
-              className="rounded-lg p-1.5 text-grafito/40 hover:bg-fondo"
+              className="rounded-lg p-1.5 text-grafito/60 hover:bg-fondo"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
           )}
-          <h1 className="text-lg font-black uppercase tracking-tight text-grafito">
+          <h1 className="text-lg font-extrabold tracking-tight [font-stretch:112%] text-grafito">
             Registro Express
           </h1>
         </div>
@@ -546,7 +547,7 @@ export default function RegistroExpress() {
         {paso === 1 && (
           <motion.section key="p1" {...slide} aria-label="Buscar cliente o placa">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-grafito/30" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-grafito/50" />
               <input
                 autoFocus
                 type="search"
@@ -555,7 +556,7 @@ export default function RegistroExpress() {
                 onChange={(e) => setTermino(e.target.value)}
                 placeholder="Nombre, DNI o placa…"
                 aria-label="Buscar cliente o placa"
-                className="w-full rounded-2xl border border-borde bg-tarjeta py-3.5 pl-11 pr-4 text-base text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                className="w-full rounded-xl border border-borde bg-tarjeta py-3.5 pl-11 pr-4 text-base text-grafito focus-visible:outline-2 focus-visible:outline-azul"
               />
             </div>
 
@@ -575,15 +576,15 @@ export default function RegistroExpress() {
                       {r.foto_perfil ? (
                         <Image src={r.foto_perfil} alt="" fill className="object-cover" sizes="44px" />
                       ) : (
-                        <span className="grid h-full w-full place-items-center font-black text-grafito/30">
+                        <span className="grid h-full w-full place-items-center font-black text-grafito/50">
                           {r.nombre_completo.charAt(0)}
                         </span>
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-grafito">{r.nombre_completo}</span>
-                      <span className="block text-xs text-grafito/50">
-                        <span className="font-mono font-bold">{r.placa}</span> · {r.modelo} ·{" "}
+                      <span className="mt-1 block text-xs leading-relaxed text-grafito/65">
+                        <Placa>{r.placa}</Placa> {r.modelo},{" "}
                         {soles.format(r.monto_cuota)} {r.frecuencia_pago}
                       </span>
                     </span>
@@ -597,7 +598,7 @@ export default function RegistroExpress() {
               ))}
 
               {busqueda.isSuccess && busqueda.data.length === 0 && (
-                <li className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/50">
+                <li className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/65">
                   Sin resultados para «{termino}». Verifica la placa o el documento.
                 </li>
               )}
@@ -608,14 +609,14 @@ export default function RegistroExpress() {
         {/* ══════════ PASO 2: MONTO Y MÉTODO ══════════ */}
         {paso === 2 && seleccion && (
           <motion.section key="p2" {...slide} aria-label="Monto y método de pago" className="space-y-5">
-            <div className="rounded-2xl bg-cobre/10 p-3 text-sm">
+            <div className="rounded-2xl bg-azul/10 p-3 text-sm">
               <span className="font-semibold text-grafito">{seleccion.nombre_completo}</span>
-              <span className="text-grafito/50"> · placa </span>
-              <span className="font-mono font-bold text-grafito">{seleccion.placa}</span>
+              <span className="text-grafito/65"> · placa </span>
+              <span className="tabular-nums font-bold text-grafito">{seleccion.placa}</span>
             </div>
 
             <div>
-              <label htmlFor="monto" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+              <label htmlFor="monto" className="text-[13px] font-semibold text-grafito/70">
                 Monto recibido (S/.)
               </label>
               <input
@@ -626,7 +627,7 @@ export default function RegistroExpress() {
                 min="0"
                 value={monto}
                 onChange={(e) => setMontoManual(e.target.value)}
-                className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-4 text-3xl font-black tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-4 text-3xl font-black tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
               />
               <div className="mt-2 flex gap-2">
                 {(montoSugerido !== null
@@ -646,7 +647,7 @@ export default function RegistroExpress() {
             </div>
 
             <fieldset>
-              <legend className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+              <legend className="text-[13px] font-semibold text-grafito/70">
                 Método de pago
               </legend>
               <div className="mt-1 grid grid-cols-4 gap-2">
@@ -660,7 +661,7 @@ export default function RegistroExpress() {
                       "flex flex-col items-center gap-1 rounded-2xl border py-3 text-xs font-semibold transition-colors",
                       metodo === m.id
                         ? "border-amarillo bg-amarillo/15 text-grafito"
-                        : "border-borde text-grafito/50",
+                        : "border-borde bg-tarjeta text-grafito/70",
                     )}
                   >
                     {m.icono}
@@ -680,7 +681,7 @@ export default function RegistroExpress() {
                   "mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed py-3 text-sm font-semibold transition-colors",
                   esAbono
                     ? "border-amarillo bg-amarillo/15 text-grafito"
-                    : "border-borde text-grafito/50",
+                    : "border-borde bg-tarjeta text-grafito/70",
                 )}
               >
                 <BookOpen className="h-4 w-4" /> Abono adicional (pago del cuaderno)
@@ -696,7 +697,7 @@ export default function RegistroExpress() {
                   <div>
                     <label
                       htmlFor="fecha-cobertura"
-                      className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40"
+                      className="text-[13px] font-semibold text-grafito/70"
                     >
                       {esAbono
                         ? "Fecha en que se recibió el pago"
@@ -723,7 +724,7 @@ export default function RegistroExpress() {
                           );
                         }
                       }}
-                      className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                      className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                     />
                   </div>
 
@@ -731,7 +732,7 @@ export default function RegistroExpress() {
                     <div>
                       <label
                         htmlFor="fecha-cobertura-hasta"
-                        className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40"
+                        className="text-[13px] font-semibold text-grafito/70"
                       >
                         Hasta (fin del período que cubre)
                       </label>
@@ -742,12 +743,12 @@ export default function RegistroExpress() {
                         max={fechaMaximaCobertura}
                         value={fechaCoberturaHasta}
                         onChange={(e) => setFechaCoberturaHasta(e.target.value)}
-                        className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                        className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                       />
                     </div>
                   )}
 
-                  <p className="text-xs text-grafito/50">
+                  <p className="text-xs text-grafito/65">
                     {esAbono
                       ? "Usa la fecha real del cuaderno, no la de hoy — así la mora y el historial del contrato quedan correctos."
                       : mostrarRangoHasta
@@ -794,7 +795,7 @@ export default function RegistroExpress() {
               onClick={() => inputCamara.current?.click()}
               className={cn(
                 "relative grid w-full place-items-center overflow-hidden rounded-2xl border-2 border-dashed",
-                previewUrl ? "aspect-[4/3] border-transparent" : "h-40 border-borde text-grafito/40",
+                previewUrl ? "aspect-[4/3] border-transparent" : "h-40 border-borde text-grafito/60",
               )}
             >
               {previewUrl ? (
@@ -848,7 +849,7 @@ export default function RegistroExpress() {
                     : []),
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">
-                  <dt className="text-grafito/50">{k}</dt>
+                  <dt className="text-grafito/65">{k}</dt>
                   <dd className="font-bold text-grafito">{v}</dd>
                 </div>
               ))}

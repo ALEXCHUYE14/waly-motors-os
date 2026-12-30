@@ -78,18 +78,18 @@ export function CalendarioPagos({ diasCubiertos, diasMora, mesInicial }: Calenda
           type="button"
           onClick={() => cambiarMes(-1)}
           aria-label="Mes anterior"
-          className="rounded-lg p-1.5 text-grafito/40 hover:bg-fondo"
+          className="rounded-lg p-1.5 text-grafito/60 hover:bg-fondo"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <p className="text-sm font-black uppercase tracking-wide text-grafito">
+        <p className="text-sm font-bold text-grafito">
           {MESES[mesVisible]} {anioVisible}
         </p>
         <button
           type="button"
           onClick={() => cambiarMes(1)}
           aria-label="Mes siguiente"
-          className="rounded-lg p-1.5 text-grafito/40 hover:bg-fondo"
+          className="rounded-lg p-1.5 text-grafito/60 hover:bg-fondo"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -97,7 +97,7 @@ export function CalendarioPagos({ diasCubiertos, diasMora, mesInicial }: Calenda
 
       <div className="grid grid-cols-7 gap-y-1 text-center">
         {DIAS_SEMANA.map((d, i) => (
-          <span key={i} className="text-[10px] font-bold uppercase text-grafito/30">
+          <span key={i} className="text-[10px] font-bold uppercase text-grafito/50">
             {d}
           </span>
         ))}
@@ -130,9 +130,9 @@ export function CalendarioPagos({ diasCubiertos, diasMora, mesInicial }: Calenda
               className={cn(
                 "mx-auto grid h-8 w-8 place-items-center rounded-lg text-xs font-semibold",
                 pagoDomingo
-                  ? "bg-sky-500/15 text-sky-600"
+                  ? "bg-sky-500/15 text-sky-700"
                   : tienePago
-                    ? "bg-emerald-500/15 text-emerald-600"
+                    ? "bg-emerald-500/15 text-emerald-700"
                     : enMora
                       ? "bg-oxido/15 text-oxido"
                       : "text-grafito/60",
@@ -145,7 +145,7 @@ export function CalendarioPagos({ diasCubiertos, diasMora, mesInicial }: Calenda
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-grafito/50">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-grafito/65">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Pago registrado
         </span>

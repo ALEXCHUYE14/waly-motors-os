@@ -157,7 +157,7 @@ export const FirmaCanvas = forwardRef<FirmaCanvasHandle, FirmaCanvasProps>(funct
           aria-label="Área de firma — dibuja tu firma con el dedo o el mouse"
         />
         {vacio && (
-          <span className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-grafito/30">
+          <span className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-grafito/50">
             Firma aquí
           </span>
         )}
@@ -166,7 +166,7 @@ export const FirmaCanvas = forwardRef<FirmaCanvasHandle, FirmaCanvasProps>(funct
         type="button"
         onClick={limpiar}
         disabled={vacio}
-        className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-grafito/50 disabled:opacity-40"
+        className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-grafito/65 disabled:opacity-40"
       >
         <Eraser className="h-3.5 w-3.5" /> Borrar firma
       </button>

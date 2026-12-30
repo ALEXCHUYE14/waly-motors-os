@@ -8,14 +8,9 @@
  * Desktop (≥lg): Sidebar colapsable con indicador en vivo de
  *                conexión Realtime a Supabase.
  *
- * Sistema visual "Blanco Taller + Cobre" (tokens en tailwind.config.ts):
- *   fondo     #F9F9F7  (fondo de página)
- *   tarjeta   #FFFFFF  (superficie: tarjetas, sidebar, inputs)
- *   borde     #EAE7E1  (bordes sutiles)
- *   grafito   #201F1D  (texto principal)
- *   cobre     #C97B3D  (acento de marca — nav activo, iconografía)
- *   amarillo  #FFC400  (reservado al CTA "Cobrar")
- *   oxido     #C4472B  (alertas / mora)
+ * Sistema visual "Los tres toldos" (tokens en tailwind.config.ts):
+ * sidebar y barra móvil en grafito (negro del logo), azul para lo activo,
+ * amarillo reservado a "Cobrar", rojo para mora.
  */
 
 import { useEffect, useState } from "react";
@@ -23,7 +18,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import {
   LayoutDashboard,
   Users,
@@ -59,12 +54,15 @@ const ACCION_RAPIDA = { href: "/pagos/nuevo", label: "Cobrar", icon: Banknote };
  *  `n` sale siempre de `useKpis` (mismo dato que el banner `AlertaMora`
  *  y la sección "Acción urgente" del Dashboard, ver migración 00023):
  *  nunca se recalcula aparte. */
-function BadgeMora({ n }: { n: number }) {
+function BadgeMora({ n, sobreOscuro }: { n: number; sobreOscuro?: boolean }) {
   if (n <= 0) return null;
   return (
     <span
       aria-label={`${n} ${n === 1 ? "cliente" : "clientes"} en mora`}
-      className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border-2 border-tarjeta bg-oxido px-1 text-[9px] font-bold leading-none text-white"
+      className={cn(
+        "absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-oxido px-1 text-[10px] font-bold leading-none text-white ring-2",
+        sobreOscuro ? "ring-grafito" : "ring-tarjeta",
+      )}
     >
       {n > 9 ? "9+" : n}
     </span>
@@ -180,9 +178,9 @@ function BottomNav({ pathname }: { pathname: string }) {
         href={href}
         aria-current={activo ? "page" : undefined}
         className={cn(
-          "relative flex flex-col items-center gap-0.5 px-3 py-1.5 text-[11px] font-medium",
-          "transition-colors focus-visible:outline-2 focus-visible:outline-amarillo",
-          activo ? "text-cobre" : "text-grafito/45",
+          "relative flex min-h-[56px] min-w-[64px] flex-col items-center justify-center gap-1 text-[11px] font-semibold",
+          "transition-colors focus-visible:outline-2 focus-visible:outline-azul",
+          activo ? "text-azul" : "text-grafito/60",
         )}
       >
         <span className="relative">
@@ -193,7 +191,7 @@ function BottomNav({ pathname }: { pathname: string }) {
         {activo && (
           <motion.span
             layoutId="indicador-nav"
-            className="absolute -top-1 h-1 w-6 rounded-full bg-cobre"
+            className="absolute top-0 h-[3px] w-8 rounded-b-full bg-azul"
           />
         )}
       </Link>
@@ -205,11 +203,11 @@ function BottomNav({ pathname }: { pathname: string }) {
       aria-label="Navegación principal"
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 lg:hidden",
-        "border-t border-borde bg-tarjeta/90 backdrop-blur-xl",
+        "border-t border-borde bg-tarjeta",
         "pb-[env(safe-area-inset-bottom)]",
       )}
     >
-      <div className="mx-auto flex max-w-md items-center justify-between px-4">
+      <div className="mx-auto flex max-w-md items-center justify-between px-2">
         {izquierda.map((item) => (
           <Item key={item.href} {...item} />
         ))}
@@ -218,18 +216,18 @@ function BottomNav({ pathname }: { pathname: string }) {
         <Link
           href={ACCION_RAPIDA.href}
           aria-label="Registrar pago"
-          className="relative -mt-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amarillo"
+          className="relative -mt-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul"
         >
           <motion.span
             whileTap={{ scale: 0.9 }}
             className={cn(
-              "flex h-14 w-14 items-center justify-center rounded-2xl rotate-45",
-              "bg-amarillo shadow-lg shadow-amarillo/40",
+              "mx-auto flex h-16 w-16 items-center justify-center rounded-full",
+              "border-4 border-grafito bg-amarillo ring-4 ring-tarjeta",
             )}
           >
-            <Banknote className="h-6 w-6 -rotate-45 text-grafito" strokeWidth={2.5} />
+            <Banknote className="h-7 w-7 text-grafito" strokeWidth={2.5} />
           </motion.span>
-          <span className="mt-1 block text-center text-[11px] font-semibold text-grafito/70">
+          <span className="mb-1 mt-1 block text-center text-[11px] font-bold text-grafito">
             {ACCION_RAPIDA.label}
           </span>
         </Link>
@@ -254,30 +252,43 @@ function Sidebar({ pathname }: { pathname: string }) {
 
   return (
     <motion.aside
-      animate={{ width: colapsado ? 76 : 248 }}
+      initial={false}
+      animate={{ width: colapsado ? 80 : 256 }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className={cn(
-        "sticky top-0 hidden h-screen shrink-0 flex-col lg:flex",
-        "border-r border-borde bg-tarjeta",
-      )}
+      className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto overflow-x-hidden bg-grafito text-white lg:flex"
     >
-      {/* Marca — logo circular */}
-      <div className="flex items-center justify-center px-4 py-5">
-        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-borde bg-tarjeta">
+      {/* Marca — el logo es negro sobre blanco: va en su propia chapa. */}
+      <div className="px-4 pb-6 pt-5">
+        <span
+          className={cn(
+            "relative block overflow-hidden bg-white",
+            colapsado ? "h-9 w-12 rounded-md" : "aspect-[3/2] w-32 rounded-xl",
+          )}
+        >
           <Image
             src="/img/logo.png"
             alt="Wally Motors"
             fill
-            className="object-cover"
-            sizes="44px"
+            className="scale-110 object-cover"
+            sizes="128px"
             priority
           />
         </span>
       </div>
 
       {/* Navegación */}
-      <nav aria-label="Navegación principal" className="flex-1 space-y-1 px-3">
-        {[...NAV_ITEMS, REPUESTOS, ACCION_RAPIDA].map(({ href, label, icon: Icon }) => {
+      <nav aria-label="Navegación principal" className="flex-1 space-y-1 px-4">
+        <Link
+          href={ACCION_RAPIDA.href}
+          aria-current={pathname.startsWith(ACCION_RAPIDA.href) ? "page" : undefined}
+          title={colapsado ? ACCION_RAPIDA.label : undefined}
+          className="mb-5 flex h-12 items-center gap-3 rounded-xl bg-amarillo px-3.5 text-[15px] font-bold text-grafito transition-[filter] hover:brightness-95 focus-visible:outline-white"
+        >
+          <Banknote className="h-5 w-5 shrink-0" strokeWidth={2.5} />
+          {!colapsado && ACCION_RAPIDA.label}
+        </Link>
+
+        {[...NAV_ITEMS, REPUESTOS].map(({ href, label, icon: Icon }) => {
           const activo = pathname.startsWith(href);
           return (
             <Link
@@ -286,16 +297,14 @@ function Sidebar({ pathname }: { pathname: string }) {
               aria-current={activo ? "page" : undefined}
               title={colapsado ? label : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
-                "transition-colors focus-visible:outline-2 focus-visible:outline-amarillo",
-                activo
-                  ? "bg-cobre/10 text-cobre"
-                  : "text-grafito/55 hover:bg-fondo hover:text-grafito",
+                "flex h-11 items-center gap-3 rounded-xl px-3.5 text-[15px] font-medium",
+                "transition-colors focus-visible:outline-amarillo",
+                activo ? "bg-white/[0.14] text-white" : "text-white/70 hover:bg-white/[0.07] hover:text-white",
               )}
             >
               <span className="relative shrink-0">
                 <Icon className="h-5 w-5" strokeWidth={activo ? 2.5 : 2} />
-                {href === "/dashboard" && <BadgeMora n={enMora} />}
+                {href === "/dashboard" && <BadgeMora n={enMora} sobreOscuro />}
               </span>
               {!colapsado && <span className="truncate">{label}</span>}
             </Link>
@@ -304,23 +313,25 @@ function Sidebar({ pathname }: { pathname: string }) {
       </nav>
 
       {/* Estado del sistema + colapso */}
-      <div className="space-y-2 border-t border-borde p-3">
+      <div className="space-y-1 p-4">
         <div
           role="status"
-          className={cn(
-            "flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium",
-            conectado ? "bg-emerald-500/10 text-emerald-600" : "bg-oxido/10 text-oxido",
-          )}
+          title={conectado ? "Conectado" : "Sin conexión — modo offline"}
+          className="flex h-10 items-center gap-3 whitespace-nowrap px-3.5 text-[13px] font-medium text-white/80"
         >
-          {conectado ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
-          {!colapsado && (conectado ? "Supabase en vivo" : "Sin conexión — modo offline")}
+          {conectado ? (
+            <Wifi className="h-5 w-5 shrink-0 text-emerald-400" />
+          ) : (
+            <WifiOff className="h-5 w-5 shrink-0 text-amarillo" />
+          )}
+          {!colapsado && (conectado ? "Conectado" : "Sin conexión")}
         </div>
 
         <button
           type="button"
           onClick={cerrarSesion}
           title={colapsado ? "Cerrar sesión" : undefined}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-grafito/55 hover:bg-fondo hover:text-grafito"
+          className="flex h-10 w-full items-center gap-3 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-medium text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-amarillo"
         >
           <LogOut className="h-5 w-5 shrink-0" />
           {!colapsado && "Cerrar sesión"}
@@ -330,9 +341,15 @@ function Sidebar({ pathname }: { pathname: string }) {
           type="button"
           onClick={() => setColapsado((v) => !v)}
           aria-label={colapsado ? "Expandir menú" : "Colapsar menú"}
-          className="flex w-full items-center justify-center rounded-lg py-2 text-grafito/40 hover:bg-fondo hover:text-grafito"
+          className="flex h-10 w-full items-center gap-3 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-medium text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-amarillo"
         >
-          {colapsado ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+          {colapsado ? (
+            <ChevronsRight className="h-5 w-5 shrink-0" />
+          ) : (
+            <>
+              <ChevronsLeft className="h-5 w-5 shrink-0" /> Colapsar menú
+            </>
+          )}
         </button>
       </div>
     </motion.aside>
@@ -354,19 +371,19 @@ function MobileTopBar() {
         // sin este padding el botón de cerrar sesión queda tapado por el
         // reloj/batería del sistema y no se puede presionar.
         "pt-[calc(env(safe-area-inset-top)+0.75rem)]",
-        "border-b border-borde bg-tarjeta/90 backdrop-blur-xl",
+        "bg-grafito text-white",
       )}
     >
-      <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-borde bg-tarjeta">
-        <Image src="/img/logo.png" alt="Wally Motors" fill className="object-cover" sizes="32px" />
+      <span className="relative h-9 w-[54px] shrink-0 overflow-hidden rounded-md bg-white">
+        <Image src="/img/logo.png" alt="Wally Motors" fill className="scale-110 object-cover" sizes="54px" />
       </span>
       <button
         type="button"
         onClick={cerrarSesion}
         aria-label="Cerrar sesión"
-        className="rounded-lg p-2 text-grafito/40 hover:bg-fondo"
+        className="-mr-2 grid h-11 w-11 place-items-center rounded-xl text-white/80 focus-visible:outline-amarillo"
       >
-        <LogOut className="h-4 w-4" />
+        <LogOut className="h-5 w-5" />
       </button>
     </header>
   );
@@ -386,15 +403,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (pathname === "/login") return <>{children}</>;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex min-h-dvh bg-fondo text-grafito">
       <Sidebar pathname={pathname} />
-      <div className="flex w-full flex-1 flex-col">
+      <div className="flex w-full min-w-0 flex-1 flex-col">
         <MobileTopBar />
         <AlertaCobrosFallidos />
         <AlertaMora />
-        <main className="w-full flex-1 pb-24 lg:pb-0">{children}</main>
+        <main className="w-full flex-1 pb-[calc(env(safe-area-inset-bottom)+7rem)] lg:pb-6">{children}</main>
       </div>
       <BottomNav pathname={pathname} />
     </div>
+    </MotionConfig>
   );
 }

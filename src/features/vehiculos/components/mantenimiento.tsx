@@ -73,14 +73,14 @@ export function TabMantenimiento({
   }
 
   const campo =
-    "mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo";
-  const etiqueta = "text-[11px] font-semibold uppercase tracking-widest text-grafito/40";
+    "mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-azul";
+  const etiqueta = "text-[13px] font-semibold text-grafito/70";
 
   return (
     <div className="space-y-5">
       {/* Formulario de alta */}
       <div className="space-y-3 rounded-2xl border border-borde bg-tarjeta p-4 shadow-card">
-        <p className="text-sm font-black uppercase tracking-wide text-grafito">Registrar servicio</p>
+        <p className="text-sm font-bold text-grafito">Registrar servicio</p>
 
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {TIPOS.map((t) => (
@@ -91,7 +91,7 @@ export function TabMantenimiento({
               onClick={() => setTipo(t.id)}
               className={cn(
                 "rounded-xl border py-2 text-xs font-semibold",
-                tipo === t.id ? "border-cobre bg-cobre/10 text-cobre" : "border-borde text-grafito/50",
+                tipo === t.id ? "border-azul bg-azul/10 text-azul" : "border-borde bg-tarjeta text-grafito/70",
               )}
             >
               {t.label}
@@ -151,7 +151,7 @@ export function TabMantenimiento({
 
       {/* Historial */}
       <div className="space-y-2">
-        <p className="text-sm font-black uppercase tracking-wide text-grafito">Historial</p>
+        <p className="text-sm font-bold text-grafito">Historial</p>
         {historial.isLoading ? (
           <div className="space-y-2">
             {[0, 1].map((i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-borde/60" />)}
@@ -161,7 +161,7 @@ export function TabMantenimiento({
             {historial.data.map((m) => (
               <li key={m.id} className="rounded-2xl border border-borde bg-tarjeta p-3 shadow-card">
                 <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cobre/10 text-cobre">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-azul/10 text-azul">
                     <Wrench className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -169,7 +169,7 @@ export function TabMantenimiento({
                       {TIPOS.find((t) => t.id === m.tipo)?.label ?? m.tipo}
                       {m.descripcion && <span className="font-normal text-grafito/60"> · {m.descripcion}</span>}
                     </p>
-                    <p className="flex items-center gap-1 text-xs text-grafito/50">
+                    <p className="flex items-center gap-1 text-xs text-grafito/65">
                       {fechaCorta.format(new Date(`${m.fecha_servicio}T12:00:00`))}
                       <Gauge className="ml-1.5 h-3 w-3" /> {m.kilometraje_servicio.toLocaleString("es-PE")} km
                       {m.costo != null && ` · ${soles.format(m.costo)}`}
@@ -188,7 +188,7 @@ export function TabMantenimiento({
             ))}
           </ul>
         ) : (
-          <p className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/50">
+          <p className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/65">
             Sin servicios registrados todavía.
           </p>
         )}

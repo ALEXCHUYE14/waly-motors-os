@@ -520,10 +520,10 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 p-4 sm:p-6">
+    <div className="mx-auto max-w-xl space-y-6 p-4 sm:p-6">
       <header className="flex items-center justify-between">
-        <h1 className="flex items-center gap-2 text-lg font-black uppercase tracking-tight text-grafito">
-          <FileSignature className="h-5 w-5 text-cobre" /> Contrato
+        <h1 className="flex items-center gap-2 text-lg font-extrabold tracking-tight [font-stretch:112%] text-grafito">
+          <FileSignature className="h-5 w-5 text-azul" /> Contrato
         </h1>
         <div className="flex items-center gap-2">
           {r && (
@@ -531,7 +531,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
               className={cn(
                 "rounded-lg px-2.5 py-1 text-xs font-bold",
                 r.estado === "activo"
-                  ? "bg-emerald-500/15 text-emerald-600"
+                  ? "bg-emerald-500/15 text-emerald-700"
                   : r.estado === "vencido"
                     ? "bg-oxido/15 text-oxido"
                     : "bg-grafito/10 text-grafito/60",
@@ -554,7 +554,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
               onClick={() => router.push(`/contratos/${contratoId}/editar`)}
               aria-label="Editar contrato"
               title="Editar contrato"
-              className="grid h-8 w-8 place-items-center rounded-lg text-grafito/40 hover:bg-fondo"
+              className="grid h-8 w-8 place-items-center rounded-lg text-grafito/60 hover:bg-fondo"
             >
               <Pencil className="h-4 w-4" />
             </button>
@@ -578,12 +578,12 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
               type="button"
               onClick={() => void enviarContratoWhatsApp()}
               disabled={generandoContrato}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-whatsapp/30 bg-whatsapp/5 py-3 text-sm font-bold text-whatsapp active:scale-[0.98] disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-whatsapp/30 bg-whatsapp/5 py-3 text-sm font-bold text-whatsapp-oscuro active:scale-[0.98] disabled:opacity-50"
             >
               <WhatsAppIcon className="h-4 w-4" /> {generandoContrato ? "Generando…" : "Enviar por WhatsApp"}
             </button>
           </div>
-          {avisoContrato && <p className="text-xs text-grafito/50">{avisoContrato}</p>}
+          {avisoContrato && <p className="text-xs text-grafito/65">{avisoContrato}</p>}
         </section>
       )}
 
@@ -597,15 +597,15 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
         >
           <div>
             <p className="text-sm font-semibold text-grafito">{r.cliente_nombre}</p>
-            <p className="text-xs text-grafito/50">
-              Doc. <span className="font-mono">{r.cliente_documento}</span> · Placa{" "}
-              <span className="font-mono font-bold">{r.vehiculo_placa}</span>
+            <p className="text-xs text-grafito/65">
+              Doc. <span className="tabular-nums">{r.cliente_documento}</span> · Placa{" "}
+              <span className="tabular-nums font-bold">{r.vehiculo_placa}</span>
             </p>
           </div>
 
           <div className="flex items-baseline justify-between">
             <p className="text-3xl font-black tabular-nums text-grafito">{r.pct_avance}%</p>
-            <p className="text-xs font-semibold uppercase tracking-widest text-grafito/40">
+            <p className="text-xs font-semibold text-grafito/60">
               {r.tipo === "alquiler" ? "Alquiler" : "Venta a crédito"} · {r.num_pagos} pagos
             </p>
           </div>
@@ -632,12 +632,12 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
             {(
               [
                 ["Pagado", soles.format(r.total_pagado), ""],
-                ["Saldo", soles.format(r.saldo), r.saldo > 0 ? "text-oxido" : "text-emerald-500"],
+                ["Saldo", soles.format(r.saldo), r.saldo > 0 ? "text-oxido" : "text-emerald-700"],
                 ["Total", soles.format(r.monto_total), ""],
               ] as const
             ).map(([k, v, extra]) => (
               <div key={k} className="rounded-xl bg-fondo p-2">
-                <dt className="text-[10px] font-semibold uppercase tracking-widest text-grafito/40">{k}</dt>
+                <dt className="text-xs font-medium text-grafito/65">{k}</dt>
                 <dd className={cn("font-black tabular-nums text-grafito", extra)}>{v}</dd>
               </div>
             ))}
@@ -652,7 +652,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
       {/* ── Calendario de pagos ── */}
       {r && (
         <section aria-label="Calendario de pagos" className="space-y-2">
-          <h2 className="text-sm font-black uppercase tracking-widest text-grafito/40">
+          <h2 className="text-sm font-bold text-grafito">
             Calendario de pagos
           </h2>
           <CalendarioPagos diasCubiertos={diasCubiertos} diasMora={diasMora} />
@@ -666,7 +666,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
             type="button"
             onClick={() => void enviarCalendarioWhatsApp()}
             disabled={enviandoCalendario || !cronograma.data}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/30 bg-whatsapp/5 py-3 text-sm font-bold text-whatsapp active:scale-[0.98] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/30 bg-whatsapp/5 py-3 text-sm font-bold text-whatsapp-oscuro active:scale-[0.98] disabled:opacity-50"
           >
             <WhatsAppIcon className="h-4 w-4" />
             {enviandoCalendario ? "Generando…" : "Enviar calendario por WhatsApp"}
@@ -677,7 +677,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
 
       {/* ── Historial de pagos ── */}
       <section aria-label="Historial de pagos" className="space-y-2">
-        <h2 className="text-sm font-black uppercase tracking-widest text-grafito/40">
+        <h2 className="text-sm font-bold text-grafito">
           Historial de pagos
         </h2>
 
@@ -693,7 +693,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                 className={cn(
                   "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
                   p.estado === "completado"
-                    ? "bg-emerald-500/15 text-emerald-500"
+                    ? "bg-emerald-500/15 text-emerald-700"
                     : p.estado === "parcial"
                       ? "bg-amarillo/20 text-grafito"
                       : "bg-oxido/15 text-oxido",
@@ -703,7 +703,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-black tabular-nums text-grafito">{soles.format(p.monto_recibido)}</p>
-                <p className="truncate text-xs text-grafito/50">
+                <p className="truncate text-xs text-grafito/65">
                   {fechaHora.format(new Date(p.fecha_pago))} · {LABEL_METODO[p.metodo_pago]}
                   {p.perfiles?.nombre && ` · ${p.perfiles.nombre}`}
                   {p.estado === "parcial" && " · parcial"}
@@ -714,7 +714,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                     marcan estos pagos con su propio texto en
                     `observaciones`; una cuota regular no trae ninguno. */}
                 {p.observaciones && (
-                  <span className="mt-1 inline-block rounded-md bg-cobre/10 px-1.5 py-0.5 text-[10px] font-semibold text-cobre">
+                  <span className="mt-1 inline-block rounded-md bg-azul/10 px-1.5 py-0.5 text-[10px] font-semibold text-azul">
                     {p.observaciones}
                   </span>
                 )}
@@ -722,7 +722,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                     se muestra cuando cubre más de un día; un cobro
                     puntual de un solo día no necesita esta etiqueta. */}
                 {p.cobertura_desde && p.cobertura_hasta && p.cobertura_desde !== p.cobertura_hasta && (
-                  <p className="mt-1 text-[11px] text-grafito/50">
+                  <p className="mt-1 text-[11px] text-grafito/65">
                     Cubre del{" "}
                     {new Date(`${p.cobertura_desde}T12:00:00`).toLocaleDateString("es-PE")} al{" "}
                     {new Date(`${p.cobertura_hasta}T12:00:00`).toLocaleDateString("es-PE")}
@@ -742,13 +742,13 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                 type="button"
                 onClick={() => setMenuPago(p)}
                 aria-label="Más acciones para este pago"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-grafito/50 hover:bg-fondo"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-grafito/65 hover:bg-fondo"
               >
                 <MoreVertical className="h-4 w-4" />
               </button>
             </div>
             {estadoComprobante?.id === p.id && (
-              <p className="mt-2 text-[11px] text-grafito/50">
+              <p className="mt-2 text-[11px] text-grafito/65">
                 {MENSAJE_COMPROBANTE[estadoComprobante.resultado]}
               </p>
             )}
@@ -756,7 +756,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
         ))}
 
         {pagos.isSuccess && pagos.data.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/50">
+          <p className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/65">
             Aún no hay pagos registrados en este contrato.
           </p>
         )}
@@ -908,7 +908,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] grid place-items-end bg-grafito/40 backdrop-blur-sm sm:place-items-center"
+            className="fixed inset-0 z-[60] !mt-0 grid place-items-end bg-grafito/40 backdrop-blur-sm sm:place-items-center"
             onClick={() => setMenuPago(null)}
             role="dialog"
             aria-modal="true"
@@ -923,14 +923,14 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
               className="w-full max-w-md space-y-1 rounded-t-3xl bg-tarjeta p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] shadow-2xl sm:rounded-3xl"
             >
               <div className="flex items-center justify-between px-2 py-2">
-                <p className="font-black uppercase tracking-wide text-grafito">
+                <p className="font-bold text-grafito">
                   {soles.format(menuPago.monto_recibido)}
                 </p>
                 <button
                   type="button"
                   onClick={() => setMenuPago(null)}
                   aria-label="Cerrar"
-                  className="rounded-lg p-1.5 text-grafito/40 hover:bg-fondo"
+                  className="rounded-lg p-1.5 text-grafito/60 hover:bg-fondo"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -941,7 +941,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                 onClick={() => abrirEdicionMonto(menuPago)}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-grafito hover:bg-fondo"
               >
-                <Pencil className="h-4 w-4 text-grafito/50" /> Corregir monto del pago
+                <Pencil className="h-4 w-4 text-grafito/65" /> Corregir monto del pago
               </button>
               <button
                 type="button"
@@ -959,7 +959,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                   }}
                   className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-grafito hover:bg-fondo"
                 >
-                  <ImageIcon className="h-4 w-4 text-grafito/50" /> Ver comprobante del pago
+                  <ImageIcon className="h-4 w-4 text-grafito/65" /> Ver comprobante del pago
                 </button>
               )}
               <button
@@ -967,7 +967,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                 onClick={() => void enviarComprobantePago(menuPago)}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-grafito hover:bg-fondo"
               >
-                <Share2 className="h-4 w-4 text-grafito/50" /> Enviar comprobante por WhatsApp
+                <Share2 className="h-4 w-4 text-grafito/65" /> Enviar comprobante por WhatsApp
               </button>
               <button
                 type="button"
@@ -978,7 +978,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                 disabled={generandoContrato}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-grafito hover:bg-fondo disabled:opacity-50"
               >
-                <Download className="h-4 w-4 text-grafito/50" /> Descargar contrato
+                <Download className="h-4 w-4 text-grafito/65" /> Descargar contrato
               </button>
               <button
                 type="button"
@@ -1003,7 +1003,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] grid place-items-end bg-grafito/40 backdrop-blur-sm sm:place-items-center"
+            className="fixed inset-0 z-[60] !mt-0 grid place-items-end bg-grafito/40 backdrop-blur-sm sm:place-items-center"
             onClick={() => !editarMonto.isPending && setPagoAEditar(null)}
             role="dialog"
             aria-modal="true"
@@ -1018,19 +1018,19 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
               className="w-full max-w-md space-y-4 rounded-t-3xl bg-tarjeta p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl sm:rounded-3xl"
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-black uppercase tracking-wide text-grafito">Corregir monto</h2>
+                <h2 className="font-bold text-grafito">Corregir monto</h2>
                 <button
                   type="button"
                   onClick={() => setPagoAEditar(null)}
                   disabled={editarMonto.isPending}
                   aria-label="Cerrar"
-                  className="rounded-lg p-1.5 text-grafito/40 hover:bg-fondo disabled:opacity-50"
+                  className="rounded-lg p-1.5 text-grafito/60 hover:bg-fondo disabled:opacity-50"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <p className="text-xs text-grafito/50">
+              <p className="text-xs text-grafito/65">
                 Pago del {fechaHora.format(new Date(pagoAEditar.fecha_pago))} vía{" "}
                 {LABEL_METODO[pagoAEditar.metodo_pago]}. Monto actual:{" "}
                 <span className="font-bold text-grafito">{soles.format(pagoAEditar.monto_recibido)}</span>. Esto
@@ -1040,7 +1040,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
               <div>
                 <label
                   htmlFor="monto-corregido"
-                  className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40"
+                  className="text-[13px] font-semibold text-grafito/70"
                 >
                   Monto correcto (S/.)
                 </label>
@@ -1053,14 +1053,14 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                   autoFocus
                   value={montoCorregido}
                   onChange={(e) => setMontoCorregido(e.target.value)}
-                  className="mt-1 w-full rounded-2xl border border-borde bg-fondo px-4 py-3.5 text-2xl font-black tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                  className="mt-1 w-full rounded-2xl border border-borde bg-fondo px-4 py-3.5 text-2xl font-black tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="motivo-correccion"
-                  className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40"
+                  className="text-[13px] font-semibold text-grafito/70"
                 >
                   Motivo (opcional)
                 </label>
@@ -1070,7 +1070,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
                   value={motivoCorreccion}
                   onChange={(e) => setMotivoCorreccion(e.target.value)}
                   placeholder="Ej. Se tipeó de más por error"
-                  className="mt-1 w-full rounded-2xl border border-borde bg-fondo px-4 py-3 text-sm text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                  className="mt-1 w-full rounded-2xl border border-borde bg-fondo px-4 py-3 text-sm text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                 />
               </div>
 
@@ -1108,7 +1108,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] grid place-items-end bg-grafito/40 backdrop-blur-sm sm:place-items-center"
+            className="fixed inset-0 z-[60] !mt-0 grid place-items-end bg-grafito/40 backdrop-blur-sm sm:place-items-center"
             onClick={() => !eliminarPago.isPending && setPagoAEliminar(null)}
             role="dialog"
             aria-modal="true"
@@ -1123,13 +1123,13 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
               className="w-full max-w-md space-y-4 rounded-t-3xl bg-tarjeta p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl sm:rounded-3xl"
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-black uppercase tracking-wide text-grafito">Eliminar pago</h2>
+                <h2 className="font-bold text-grafito">Eliminar pago</h2>
                 <button
                   type="button"
                   onClick={() => setPagoAEliminar(null)}
                   disabled={eliminarPago.isPending}
                   aria-label="Cerrar"
-                  className="rounded-lg p-1.5 text-grafito/40 hover:bg-fondo disabled:opacity-50"
+                  className="rounded-lg p-1.5 text-grafito/60 hover:bg-fondo disabled:opacity-50"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1183,7 +1183,7 @@ export default function DetalleContrato({ contratoId }: { contratoId: string }) 
             aria-modal="true"
             aria-label="Comprobante de pago"
             onClick={() => setEvidenciaAbierta(null)}
-            className="fixed inset-0 z-[60] grid place-items-center bg-grafito/80 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] !mt-0 grid place-items-center bg-grafito/80 p-4 backdrop-blur-sm"
           >
             <button
               type="button"

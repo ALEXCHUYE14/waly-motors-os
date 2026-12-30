@@ -22,6 +22,7 @@ import {
   type Vehiculo,
 } from "@/features/vehiculos/hooks/use-vehiculos";
 import { TabMantenimiento } from "@/features/vehiculos/components/mantenimiento";
+import { Placa } from "@/components/ui/placa";
 import { cn, mensajeError, esErrorDuplicado, comprimirImagen } from "@/lib/utils";
 
 // ── Estados con semántica visual ─────────────────────────────
@@ -38,7 +39,7 @@ const ESTADOS: { id: EstadoVehiculo | "todos"; label: string }[] = [
 // requiere atención, gris=cerrado. En mantenimiento usa óxido (no un azul
 // ajeno a la paleta) porque significa "fuera de servicio", no "activo".
 const COLOR_ESTADO: Record<EstadoVehiculo, string> = {
-  disponible: "bg-emerald-500/15 text-emerald-600",
+  disponible: "bg-emerald-500/15 text-emerald-700",
   alquilado: "bg-amarillo/25 text-grafito",
   en_mantenimiento: "bg-oxido/15 text-oxido",
   vendido: "bg-grafito/10 text-grafito/60",
@@ -63,13 +64,13 @@ export function ListaVehiculos() {
   const idsEnAlerta = new Set((alertas.data ?? []).map((a) => a.vehiculo_id));
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+    <div className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-black uppercase tracking-tight text-grafito">Flota</h1>
+        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight [font-stretch:112%] text-grafito">Flota</h1>
         <button
           type="button"
           onClick={() => router.push("/vehiculos/nuevo")}
-          className="flex items-center gap-1.5 rounded-xl bg-cobre px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98]"
+          className="flex items-center gap-1.5 rounded-xl bg-azul px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98]"
         >
           <Plus className="h-4 w-4" strokeWidth={3} /> Agregar
         </button>
@@ -84,10 +85,10 @@ export function ListaVehiculos() {
             aria-pressed={filtro === e.id}
             onClick={() => setFiltro(e.id)}
             className={cn(
-              "shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors",
+              "shrink-0 rounded-full border px-4 py-2.5 text-[13px] font-semibold transition-colors",
               filtro === e.id
-                ? "border-cobre bg-cobre/10 text-cobre"
-                : "border-borde text-grafito/50",
+                ? "border-azul bg-azul/10 text-azul"
+                : "border-borde bg-tarjeta text-grafito/70",
             )}
           >
             {e.label}
@@ -97,13 +98,13 @@ export function ListaVehiculos() {
 
       {/* Grid */}
       {vehiculos.isLoading ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="h-48 animate-pulse rounded-2xl bg-borde/60" />
           ))}
         </div>
       ) : vehiculos.data && vehiculos.data.length > 0 ? (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {vehiculos.data.map((v) => (
             <TarjetaVehiculo
               key={v.id}
@@ -121,7 +122,7 @@ export function ListaVehiculos() {
           ))}
         </ul>
       ) : (
-        <p className="rounded-2xl border border-dashed border-borde p-6 text-center text-sm text-grafito/50">
+        <p className="rounded-2xl border border-dashed border-borde p-6 text-center text-sm text-grafito/65">
           No hay mototaxis en este filtro. Agrega la primera con el botón de arriba.
         </p>
       )}
@@ -147,7 +148,7 @@ function TarjetaVehiculo({
           {v.fotosFirmadas?.[0] ? (
             <Image src={v.fotosFirmadas[0]} alt={`${v.modelo} placa ${v.placa}`} fill className="object-cover" sizes="(min-width:640px) 50vw, 100vw" />
           ) : (
-            <Bike className="absolute inset-0 m-auto h-10 w-10 text-grafito/25" />
+            <Bike className="absolute inset-0 m-auto h-10 w-10 text-grafito/50" />
           )}
           <span className={cn("absolute left-2 top-2 rounded-lg px-2 py-1 text-[11px] font-bold backdrop-blur", COLOR_ESTADO[v.estado])}>
             {LABEL_ESTADO[v.estado]}
@@ -161,9 +162,9 @@ function TarjetaVehiculo({
             </span>
           )}
         </div>
-        <div className="p-3">
-          <p className="font-mono text-lg font-black text-grafito">{v.placa}</p>
-          <p className="text-sm text-grafito/50">
+        <div className="p-4">
+          <Placa grande>{v.placa}</Placa>
+          <p className="mt-3 text-sm text-grafito/70">
             {v.modelo} {v.anio} · {v.kilometraje.toLocaleString("es-PE")} km
           </p>
           <p className="mt-1 text-xs font-semibold text-grafito/70">
@@ -301,16 +302,16 @@ export function FormularioVehiculo({ id }: { id?: string }) {
   }
 
   const campo =
-    "mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo";
-  const etiqueta = "text-[11px] font-semibold uppercase tracking-widest text-grafito/40";
+    "mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-azul";
+  const etiqueta = "text-[13px] font-semibold text-grafito/70";
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto max-w-md space-y-5 p-4 sm:p-6"
+      className="mx-auto max-w-xl space-y-5 p-4 sm:p-6"
     >
-      <h1 className="text-lg font-black uppercase tracking-tight text-grafito">
+      <h1 className="text-lg font-extrabold tracking-tight [font-stretch:112%] text-grafito">
         {id ? "Editar mototaxi" : "Nueva mototaxi"}
       </h1>
 
@@ -329,7 +330,7 @@ export function FormularioVehiculo({ id }: { id?: string }) {
               onClick={() => setTab(t.id)}
               className={cn(
                 "flex-1 rounded-xl py-2 text-sm font-semibold transition-colors",
-                tab === t.id ? "bg-cobre/10 text-cobre" : "text-grafito/50",
+                tab === t.id ? "bg-azul/10 text-azul" : "text-grafito/65",
               )}
             >
               {t.label}
@@ -375,7 +376,7 @@ export function FormularioVehiculo({ id }: { id?: string }) {
             <button
               type="button"
               onClick={() => inputFotos.current?.click()}
-              className="grid aspect-square place-items-center rounded-xl border-2 border-dashed border-borde text-grafito/40"
+              className="grid aspect-square place-items-center rounded-xl border-2 border-dashed border-borde text-grafito/60"
               aria-label="Agregar foto"
             >
               <Camera className="h-6 w-6" />
@@ -386,7 +387,7 @@ export function FormularioVehiculo({ id }: { id?: string }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={etiqueta} htmlFor="placa">Placa</label>
-              <input id="placa" value={placa} onChange={(e) => setPlaca(e.target.value.toUpperCase())} placeholder="M2X-745" className={cn(campo, "font-mono font-black uppercase")} />
+              <input id="placa" value={placa} onChange={(e) => setPlaca(e.target.value.toUpperCase())} placeholder="M2X-745" className={cn(campo, "tabular-nums font-black uppercase")} />
             </div>
             <div>
               <label className={etiqueta} htmlFor="anio">Año</label>
@@ -398,7 +399,7 @@ export function FormularioVehiculo({ id }: { id?: string }) {
             </div>
             <div className="col-span-2">
               <label className={etiqueta} htmlFor="chasis">N° de chasis</label>
-              <input id="chasis" value={chasis} onChange={(e) => setChasis(e.target.value.toUpperCase())} className={cn(campo, "font-mono uppercase")} />
+              <input id="chasis" value={chasis} onChange={(e) => setChasis(e.target.value.toUpperCase())} className={cn(campo, "tabular-nums uppercase")} />
             </div>
             <div className="col-span-2">
               <label className={etiqueta} htmlFor="color">Color</label>

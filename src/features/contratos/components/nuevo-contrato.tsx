@@ -380,20 +380,20 @@ export default function NuevoContrato() {
         animate={{ opacity: 1, scale: 1 }}
         className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center gap-4 p-6 text-center"
       >
-        <span className="grid h-20 w-20 place-items-center rounded-3xl bg-emerald-500/15 text-emerald-500">
+        <span className="grid h-20 w-20 place-items-center rounded-3xl bg-emerald-500/15 text-emerald-700">
           <FileSignature className="h-10 w-10" />
         </span>
-        <h1 className="text-xl font-black uppercase tracking-tight text-grafito">Contrato creado</h1>
-        <p className="text-sm text-grafito/50">
+        <h1 className="text-xl font-extrabold tracking-tight [font-stretch:112%] text-grafito">Contrato creado</h1>
+        <p className="text-sm text-grafito/65">
           {cliente?.nombre_completo} · placa{" "}
-          <span className="font-mono font-bold">{vehiculo?.placa}</span>
+          <span className="tabular-nums font-bold">{vehiculo?.placa}</span>
           {nInicial > 0 && ` · cuota inicial de ${soles.format(nInicial)} registrada`}.
         </p>
         {pdfUrl ? (
           <button
             type="button"
             onClick={() => window.open(pdfUrl, "_blank", "noopener,noreferrer")}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-cobre bg-cobre/10 py-3.5 font-bold text-cobre active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-azul bg-azul/10 py-3.5 font-bold text-azul active:scale-[0.98]"
           >
             <Download className="h-4 w-4" /> Descargar contrato
           </button>
@@ -415,7 +415,7 @@ export default function NuevoContrato() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-5 p-4 sm:p-6">
+    <div className="mx-auto max-w-xl space-y-5 p-4 sm:p-6">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {paso > 1 && (
@@ -423,12 +423,12 @@ export default function NuevoContrato() {
               type="button"
               onClick={() => setPaso((p) => p - 1)}
               aria-label="Volver al paso anterior"
-              className="rounded-lg p-1.5 text-grafito/40 hover:bg-fondo"
+              className="rounded-lg p-1.5 text-grafito/60 hover:bg-fondo"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
           )}
-          <h1 className="text-lg font-black uppercase tracking-tight text-grafito">Nuevo contrato</h1>
+          <h1 className="text-lg font-extrabold tracking-tight [font-stretch:112%] text-grafito">Nuevo contrato</h1>
         </div>
         <Progreso paso={paso} total={5} />
       </header>
@@ -438,7 +438,7 @@ export default function NuevoContrato() {
         {paso === 1 && (
           <motion.section key="c1" {...slide} aria-label="Seleccionar cliente">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-grafito/30" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-grafito/50" />
               <input
                 autoFocus
                 type="search"
@@ -446,7 +446,7 @@ export default function NuevoContrato() {
                 onChange={(e) => setTerminoCliente(e.target.value)}
                 placeholder="Nombre o número de documento…"
                 aria-label="Buscar cliente"
-                className="w-full rounded-2xl border border-borde bg-tarjeta py-3.5 pl-11 pr-4 text-base text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                className="w-full rounded-xl border border-borde bg-tarjeta py-3.5 pl-11 pr-4 text-base text-grafito focus-visible:outline-2 focus-visible:outline-azul"
               />
             </div>
 
@@ -465,15 +465,15 @@ export default function NuevoContrato() {
                       {c.foto_perfil ? (
                         <Image src={c.foto_perfil} alt="" fill className="object-cover" sizes="44px" />
                       ) : (
-                        <span className="grid h-full w-full place-items-center font-black text-grafito/30">
+                        <span className="grid h-full w-full place-items-center font-black text-grafito/50">
                           {c.nombre_completo.charAt(0)}
                         </span>
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-grafito">{c.nombre_completo}</span>
-                      <span className="block text-xs text-grafito/50">
-                        Doc. <span className="font-mono">{c.numero_documento}</span>
+                      <span className="block text-xs text-grafito/65">
+                        Doc. <span className="tabular-nums">{c.numero_documento}</span>
                       </span>
                     </span>
                   </button>
@@ -481,12 +481,12 @@ export default function NuevoContrato() {
               ))}
 
               {clientes.isSuccess && clientes.data.length === 0 && (
-                <li className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/50">
+                <li className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/65">
                   No existe «{terminoCliente}». Regístralo primero en{" "}
                   <button
                     type="button"
                     onClick={() => router.push("/clientes")}
-                    className="font-bold text-cobre underline"
+                    className="font-bold text-azul underline"
                   >
                     Clientes
                   </button>
@@ -516,12 +516,12 @@ export default function NuevoContrato() {
                   {v.fotos[0] ? (
                     <Image src={v.fotos[0]} alt={v.modelo} fill className="object-cover" sizes="80px" />
                   ) : (
-                    <Bike className="m-auto h-full w-8 text-grafito/30" />
+                    <Bike className="m-auto h-full w-8 text-grafito/50" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-mono text-base font-black text-grafito">{v.placa}</span>
-                  <span className="block truncate text-sm text-grafito/50">
+                  <span className="block tabular-nums text-base font-black text-grafito">{v.placa}</span>
+                  <span className="block truncate text-sm text-grafito/65">
                     {v.modelo} {v.anio} · {v.kilometraje.toLocaleString("es-PE")} km
                   </span>
                   <span className="block text-xs font-semibold text-grafito/70">
@@ -534,7 +534,7 @@ export default function NuevoContrato() {
             ))}
 
             {vehiculos.isSuccess && vehiculos.data.length === 0 && (
-              <p className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/50">
+              <p className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/65">
                 No hay mototaxis disponibles. Todas están alquiladas, vendidas o en mantenimiento.
               </p>
             )}
@@ -566,8 +566,8 @@ export default function NuevoContrato() {
                   className={cn(
                     "flex flex-col items-center gap-1 rounded-2xl border py-3.5 text-sm font-semibold transition-colors",
                     tipo === t.id
-                      ? "border-cobre bg-cobre/10 text-cobre"
-                      : "border-borde text-grafito/50",
+                      ? "border-azul bg-azul/10 text-azul"
+                      : "border-borde bg-tarjeta text-grafito/70",
                   )}
                 >
                   {t.icono}
@@ -579,7 +579,7 @@ export default function NuevoContrato() {
             {/* Cálculo del monto total (solo venta a crédito) */}
             {esVentaCredito && (
               <div className="space-y-3 rounded-2xl border border-borde bg-fondo p-3">
-                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-grafito/70">
                   <Calculator className="h-3.5 w-3.5" /> Cálculo del monto total
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -597,8 +597,8 @@ export default function NuevoContrato() {
                       className={cn(
                         "rounded-xl border py-2.5 text-xs font-bold transition-colors",
                         modoTotal === m.id
-                          ? "border-cobre bg-cobre/10 text-cobre"
-                          : "border-borde text-grafito/50",
+                          ? "border-azul bg-azul/10 text-azul"
+                          : "border-borde bg-tarjeta text-grafito/70",
                       )}
                     >
                       {m.label}
@@ -609,7 +609,7 @@ export default function NuevoContrato() {
                 {modoTotal === "automatico" && (
                   <div className="space-y-3">
                     <div>
-                      <label htmlFor="duracion" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                      <label htmlFor="duracion" className="text-[13px] font-semibold text-grafito/70">
                         Duración del contrato (meses)
                       </label>
                       <input
@@ -621,12 +621,12 @@ export default function NuevoContrato() {
                         value={duracionMeses}
                         onChange={(e) => setDuracionMeses(e.target.value)}
                         placeholder="Ej. 12, 17, 18, 24…"
-                        className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                        className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label htmlFor="tls" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                        <label htmlFor="tls" className="text-[13px] font-semibold text-grafito/70">
                           Lunes–Sábado (S/./día)
                         </label>
                         <input
@@ -637,11 +637,11 @@ export default function NuevoContrato() {
                           step="0.10"
                           value={tarifaLunSab}
                           onChange={(e) => setTarifaLunSab(e.target.value)}
-                          className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                          className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                         />
                       </div>
                       <div>
-                        <label htmlFor="td" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                        <label htmlFor="td" className="text-[13px] font-semibold text-grafito/70">
                           Domingo (S/./día)
                         </label>
                         <input
@@ -652,7 +652,7 @@ export default function NuevoContrato() {
                           step="0.10"
                           value={tarifaDomingo}
                           onChange={(e) => setTarifaDomingo(e.target.value)}
-                          className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                          className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                         />
                       </div>
                     </div>
@@ -700,7 +700,7 @@ export default function NuevoContrato() {
             <div className={cn("grid gap-3", modoAutomaticoActivo ? "grid-cols-1" : "grid-cols-2")}>
               {!modoAutomaticoActivo && (
                 <div className="col-span-2">
-                  <label htmlFor="total" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                  <label htmlFor="total" className="text-[13px] font-semibold text-grafito/70">
                     Monto total del contrato (S/.)
                   </label>
                   <input
@@ -710,12 +710,12 @@ export default function NuevoContrato() {
                     min="0"
                     value={montoTotal}
                     onChange={(e) => setMontoTotal(e.target.value)}
-                    className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-xl font-black tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                    className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-xl font-black tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                   />
                 </div>
               )}
               <div>
-                <label htmlFor="inicial" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                <label htmlFor="inicial" className="text-[13px] font-semibold text-grafito/70">
                   Cuota inicial
                 </label>
                 <input
@@ -725,12 +725,12 @@ export default function NuevoContrato() {
                   min="0"
                   value={cuotaInicial}
                   onChange={(e) => setCuotaInicial(e.target.value)}
-                  className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                  className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                 />
               </div>
               {!modoAutomaticoActivo && (
                 <div>
-                  <label htmlFor="cuota" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                  <label htmlFor="cuota" className="text-[13px] font-semibold text-grafito/70">
                     Monto por cuota
                   </label>
                   <input
@@ -740,13 +740,13 @@ export default function NuevoContrato() {
                     min="0"
                     value={montoCuota}
                     onChange={(e) => setMontoCuota(e.target.value)}
-                    className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                    className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                   />
                 </div>
               )}
             </div>
             {modoAutomaticoActivo && (
-              <p className="text-xs text-grafito/50">
+              <p className="text-xs text-grafito/65">
                 El monto total y el monto por cuota ya quedaron fijados por la tarifa diaria (arriba) — el
                 monto por cuota (referencia para calcular mora) toma la tarifa Lunes–Sábado; el domingo se
                 cobra aparte, a su propia tarifa.
@@ -755,7 +755,7 @@ export default function NuevoContrato() {
 
             {/* Frecuencia */}
             <fieldset>
-              <legend className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+              <legend className="text-[13px] font-semibold text-grafito/70">
                 Frecuencia de pago
               </legend>
               <div className="mt-1 grid grid-cols-4 gap-2">
@@ -768,8 +768,8 @@ export default function NuevoContrato() {
                     className={cn(
                       "rounded-xl border py-2.5 text-xs font-semibold transition-colors",
                       frecuencia === f.id
-                        ? "border-cobre bg-cobre/10 text-cobre"
-                        : "border-borde text-grafito/50",
+                        ? "border-azul bg-azul/10 text-azul"
+                        : "border-borde bg-tarjeta text-grafito/70",
                     )}
                   >
                     {f.label}
@@ -780,7 +780,7 @@ export default function NuevoContrato() {
 
             {/* Fecha de inicio */}
             <div>
-              <label htmlFor="inicio" className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+              <label htmlFor="inicio" className="flex items-center gap-1.5 text-[13px] font-semibold text-grafito/70">
                 <CalendarDays className="h-3.5 w-3.5" /> Fecha de inicio
               </label>
               <input
@@ -788,7 +788,7 @@ export default function NuevoContrato() {
                 type="date"
                 value={fechaInicio}
                 onChange={(e) => setFechaInicio(e.target.value)}
-                className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-azul"
               />
             </div>
 
@@ -802,7 +802,7 @@ export default function NuevoContrato() {
                   "flex w-full items-center gap-2 rounded-xl border-2 border-dashed py-3 text-sm font-semibold transition-colors",
                   migrarHistorico
                     ? "border-amarillo bg-amarillo/15 text-grafito justify-center"
-                    : "border-borde text-grafito/50 justify-center",
+                    : "border-borde text-grafito/65 justify-center",
                 )}
               >
                 <BookOpen className="h-4 w-4" /> Este cliente ya tenía pagos hechos (migración de cuaderno)
@@ -816,7 +816,7 @@ export default function NuevoContrato() {
                   {!modoAutomaticoActivo && (
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label htmlFor="tls-mig" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                        <label htmlFor="tls-mig" className="text-[13px] font-semibold text-grafito/70">
                           Lunes–Sábado (S/./día)
                         </label>
                         <input
@@ -827,11 +827,11 @@ export default function NuevoContrato() {
                           step="0.10"
                           value={tarifaLunSab}
                           onChange={(e) => setTarifaLunSab(e.target.value)}
-                          className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                          className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                         />
                       </div>
                       <div>
-                        <label htmlFor="td-mig" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                        <label htmlFor="td-mig" className="text-[13px] font-semibold text-grafito/70">
                           Domingo (S/./día)
                         </label>
                         <input
@@ -842,7 +842,7 @@ export default function NuevoContrato() {
                           step="0.10"
                           value={tarifaDomingo}
                           onChange={(e) => setTarifaDomingo(e.target.value)}
-                          className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                          className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                         />
                       </div>
                     </div>
@@ -850,7 +850,7 @@ export default function NuevoContrato() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="meses-pagados" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                      <label htmlFor="meses-pagados" className="text-[13px] font-semibold text-grafito/70">
                         Meses ya pagados
                       </label>
                       <input
@@ -861,11 +861,11 @@ export default function NuevoContrato() {
                         step="1"
                         value={mesesYaPagados}
                         onChange={(e) => setMesesYaPagados(e.target.value)}
-                        className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                        className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                       />
                     </div>
                     <div>
-                      <label htmlFor="dias-pagados" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                      <label htmlFor="dias-pagados" className="text-[13px] font-semibold text-grafito/70">
                         Días ya pagados
                       </label>
                       <input
@@ -876,12 +876,12 @@ export default function NuevoContrato() {
                         step="1"
                         value={diasYaPagados}
                         onChange={(e) => setDiasYaPagados(e.target.value)}
-                        className="mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+                        className="mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 font-bold tabular-nums text-grafito focus-visible:outline-2 focus-visible:outline-azul"
                       />
                     </div>
                   </div>
                   {diasYaPagadosNum >= 30 && (
-                    <p className="text-xs text-grafito/50">
+                    <p className="text-xs text-grafito/65">
                       {diasYaPagadosNum} días equivalen a {mesesNormalizados} mes(es) y {diasNormalizados} día(s) —
                       se usa así para el cálculo.
                     </p>
@@ -910,7 +910,7 @@ export default function NuevoContrato() {
                   )}
 
                   <div>
-                    <label htmlFor="monto-previos" className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+                    <label htmlFor="monto-previos" className="text-[13px] font-semibold text-grafito/70">
                       Monto total ya pagado (S/.) — calculado automáticamente
                     </label>
                     <input
@@ -921,7 +921,7 @@ export default function NuevoContrato() {
                       className="mt-1 w-full rounded-2xl border border-borde bg-borde/30 px-4 py-3 font-bold tabular-nums text-grafito"
                     />
                     {calculoPagosPrevios ? (
-                      <p className="mt-1 text-xs text-grafito/50">
+                      <p className="mt-1 text-xs text-grafito/65">
                         {calculoPagosPrevios.diasLunesSabado} días L–S × {soles.format(Number(tarifaLunSab))} +{" "}
                         {calculoPagosPrevios.diasDomingo} domingos × {soles.format(Number(tarifaDomingo))}.
                         Fechado al {new Date(`${calculoPagosPrevios.fechaHasta}T12:00:00`).toLocaleDateString("es-PE")}{" "}
@@ -978,20 +978,20 @@ export default function NuevoContrato() {
         {paso === 4 && (
           <motion.section key="c4" {...slide} aria-label="Firma y garantías" className="space-y-5">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+              <p className="text-[13px] font-semibold text-grafito/70">
                 Firma del cliente
               </p>
-              <p className="mb-2 text-xs text-grafito/50">
+              <p className="mb-2 text-xs text-grafito/65">
                 Pide al cliente que firme directamente en la pantalla.
               </p>
               <FirmaCanvas ref={firmaRef} onCambio={setFirmaVacia} />
             </div>
 
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+              <p className="text-[13px] font-semibold text-grafito/70">
                 Documentos de garantía
               </p>
-              <p className="mb-2 text-xs text-grafito/50">
+              <p className="mb-2 text-xs text-grafito/65">
                 Fotos o PDF de título de propiedad, documento de identidad, recibos, etc.
               </p>
               <input
@@ -1019,16 +1019,16 @@ export default function NuevoContrato() {
                       className="flex items-center gap-2 rounded-xl border border-borde bg-tarjeta p-2.5"
                     >
                       {f.type.startsWith("image/") ? (
-                        <ImageIcon className="h-4 w-4 shrink-0 text-cobre" />
+                        <ImageIcon className="h-4 w-4 shrink-0 text-azul" />
                       ) : (
-                        <FileText className="h-4 w-4 shrink-0 text-cobre" />
+                        <FileText className="h-4 w-4 shrink-0 text-azul" />
                       )}
                       <span className="min-w-0 flex-1 truncate text-xs text-grafito">{f.name}</span>
                       <button
                         type="button"
                         onClick={() => quitarGarantia(i)}
                         aria-label={`Quitar ${f.name}`}
-                        className="shrink-0 rounded p-1 text-grafito/40 hover:bg-fondo"
+                        className="shrink-0 rounded p-1 text-grafito/60 hover:bg-fondo"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -1039,7 +1039,7 @@ export default function NuevoContrato() {
             </div>
 
             {!firmaGarantiasValidas && (
-              <p className="text-xs text-grafito/50">
+              <p className="text-xs text-grafito/65">
                 Se necesita la firma del cliente y al menos un documento de garantía para continuar.
               </p>
             )}
@@ -1102,13 +1102,13 @@ export default function NuevoContrato() {
                 ["Garantías adjuntas", String(documentosGarantia.length)],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">
-                  <dt className="text-grafito/50">{k}</dt>
+                  <dt className="text-grafito/65">{k}</dt>
                   <dd className="text-right font-bold text-grafito">{v}</dd>
                 </div>
               ))}
             </dl>
 
-            <p className="text-xs text-grafito/50">
+            <p className="text-xs text-grafito/65">
               Al confirmar, la mototaxi pasará a estado{" "}
               <span className="font-bold">{tipo === "alquiler" ? "alquilado" : "vendido"}</span>
               {nInicial > 0 && " y la cuota inicial quedará registrada como primer pago"}. Se generará

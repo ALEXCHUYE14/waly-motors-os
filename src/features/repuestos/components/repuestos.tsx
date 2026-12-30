@@ -35,27 +35,27 @@ export function ListaRepuestos() {
   const repuestos = useRepuestos(termino);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+    <div className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-black uppercase tracking-tight text-grafito">Repuestos</h1>
+        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight [font-stretch:112%] text-grafito">Repuestos</h1>
         <button
           type="button"
           onClick={() => router.push("/repuestos/nuevo")}
-          className="flex items-center gap-1.5 rounded-xl bg-cobre px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98]"
+          className="flex items-center gap-1.5 rounded-xl bg-azul px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98]"
         >
           <Plus className="h-4 w-4" strokeWidth={3} /> Agregar
         </button>
       </header>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-grafito/30" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-grafito/50" />
         <input
           type="search"
           value={termino}
           onChange={(e) => setTermino(e.target.value)}
           placeholder="Buscar por nombre o código…"
           aria-label="Buscar repuesto"
-          className="w-full rounded-2xl border border-borde bg-tarjeta py-3.5 pl-11 pr-4 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+          className="w-full rounded-xl border border-borde bg-tarjeta py-3.5 pl-11 pr-4 text-grafito focus-visible:outline-2 focus-visible:outline-azul"
         />
       </div>
 
@@ -64,7 +64,7 @@ export function ListaRepuestos() {
           {[0, 1, 2, 3].map((i) => <div key={i} className="h-[68px] animate-pulse rounded-2xl bg-borde/60" />)}
         </div>
       ) : repuestos.data && repuestos.data.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-3">
           {repuestos.data.map((r) => (
             <li key={r.id}>
               <button
@@ -72,13 +72,13 @@ export function ListaRepuestos() {
                 onClick={() => router.push(`/repuestos/${r.id}`)}
                 className="flex w-full items-center gap-3 rounded-2xl border border-borde bg-tarjeta p-3 text-left shadow-card active:scale-[0.99]"
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cobre/10 text-cobre">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-azul/10 text-azul">
                   <Package className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold text-grafito">{r.nombre}</span>
-                  <span className="block text-xs text-grafito/50">
-                    {r.codigo && <span className="font-mono">{r.codigo}</span>}
+                  <span className="block text-xs text-grafito/65">
+                    {r.codigo && <span className="tabular-nums">{r.codigo}</span>}
                     {r.codigo && r.categoria && " · "}
                     {r.categoria}
                   </span>
@@ -86,7 +86,7 @@ export function ListaRepuestos() {
                 <span
                   className={cn(
                     "shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold",
-                    r.stock <= r.stock_minimo ? "bg-oxido/15 text-oxido" : "bg-emerald-500/15 text-emerald-600",
+                    r.stock <= r.stock_minimo ? "bg-oxido/15 text-oxido" : "bg-emerald-500/15 text-emerald-700",
                   )}
                 >
                   {r.stock} {r.unidad}
@@ -96,7 +96,7 @@ export function ListaRepuestos() {
           ))}
         </ul>
       ) : (
-        <p className="rounded-2xl border border-dashed border-borde p-6 text-center text-sm text-grafito/50">
+        <p className="rounded-2xl border border-dashed border-borde p-6 text-center text-sm text-grafito/65">
           {termino ? `Sin resultados para «${termino}».` : "Aún no hay repuestos registrados."}
         </p>
       )}
@@ -152,16 +152,16 @@ export function FormularioRepuesto({ id }: { id?: string }) {
   }
 
   const campo =
-    "mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo";
-  const etiqueta = "text-[11px] font-semibold uppercase tracking-widest text-grafito/40";
+    "mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-azul";
+  const etiqueta = "text-[13px] font-semibold text-grafito/70";
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto max-w-md space-y-5 p-4 sm:p-6"
+      className="mx-auto max-w-xl space-y-5 p-4 sm:p-6"
     >
-      <h1 className="text-lg font-black uppercase tracking-tight text-grafito">
+      <h1 className="text-lg font-extrabold tracking-tight [font-stretch:112%] text-grafito">
         {id ? "Editar repuesto" : "Nuevo repuesto"}
       </h1>
 
@@ -173,7 +173,7 @@ export function FormularioRepuesto({ id }: { id?: string }) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={etiqueta} htmlFor="codigo">Código (opcional)</label>
-          <input id="codigo" value={codigo} onChange={(e) => setCodigo(e.target.value)} className={cn(campo, "font-mono")} />
+          <input id="codigo" value={codigo} onChange={(e) => setCodigo(e.target.value)} className={cn(campo, "tabular-nums")} />
         </div>
         <div>
           <label className={etiqueta} htmlFor="categoria">Categoría</label>
@@ -194,7 +194,7 @@ export function FormularioRepuesto({ id }: { id?: string }) {
       </div>
 
       {!id && (
-        <p className="rounded-xl bg-cobre/10 p-3 text-xs text-grafito/70">
+        <p className="rounded-xl bg-azul/10 p-3 text-xs text-grafito/70">
           El stock inicia en 0. Después de crear el repuesto podrás registrar la entrada de stock inicial.
         </p>
       )}
@@ -245,11 +245,11 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
   return (
     <div className="space-y-4 border-t border-borde pt-5">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-black uppercase tracking-wide text-grafito">Stock actual</p>
+        <p className="text-sm font-bold text-grafito">Stock actual</p>
         <span
           className={cn(
             "rounded-lg px-3 py-1 text-sm font-black",
-            repuesto.stock <= repuesto.stock_minimo ? "bg-oxido/15 text-oxido" : "bg-emerald-500/15 text-emerald-600",
+            repuesto.stock <= repuesto.stock_minimo ? "bg-oxido/15 text-oxido" : "bg-emerald-500/15 text-emerald-700",
           )}
         >
           {repuesto.stock} {repuesto.unidad}
@@ -269,7 +269,7 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
             onClick={() => setTipo("entrada")}
             className={cn(
               "flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-semibold",
-              tipo === "entrada" ? "border-emerald-500 bg-emerald-500/10 text-emerald-600" : "border-borde text-grafito/50",
+              tipo === "entrada" ? "border-emerald-500 bg-emerald-500/10 text-emerald-700" : "border-borde bg-tarjeta text-grafito/70",
             )}
           >
             <ArrowDownCircle className="h-4 w-4" /> Entrada
@@ -280,7 +280,7 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
             onClick={() => setTipo("salida")}
             className={cn(
               "flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-semibold",
-              tipo === "salida" ? "border-oxido bg-oxido/10 text-oxido" : "border-borde text-grafito/50",
+              tipo === "salida" ? "border-oxido bg-oxido/10 text-oxido" : "border-borde bg-tarjeta text-grafito/70",
             )}
           >
             <ArrowUpCircle className="h-4 w-4" /> Salida
@@ -288,7 +288,7 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40" htmlFor="cant-mov">
+            <label className="text-[13px] font-semibold text-grafito/70" htmlFor="cant-mov">
               Cantidad
             </label>
             <input
@@ -298,11 +298,11 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
               min="1"
               value={cantidad}
               onChange={(e) => setCantidad(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-borde bg-fondo px-3 py-2.5 font-bold text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+              className="mt-1 w-full rounded-xl border border-borde bg-fondo px-3 py-2.5 font-bold text-grafito focus-visible:outline-2 focus-visible:outline-azul"
             />
           </div>
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-widest text-grafito/40" htmlFor="motivo-mov">
+            <label className="text-[13px] font-semibold text-grafito/70" htmlFor="motivo-mov">
               Motivo (opcional)
             </label>
             <input
@@ -310,7 +310,7 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
               placeholder="Compra, uso en taller…"
-              className="mt-1 w-full rounded-xl border border-borde bg-fondo px-3 py-2.5 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo"
+              className="mt-1 w-full rounded-xl border border-borde bg-fondo px-3 py-2.5 text-grafito focus-visible:outline-2 focus-visible:outline-azul"
             />
           </div>
         </div>
@@ -330,7 +330,7 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-black uppercase tracking-wide text-grafito">Historial</p>
+        <p className="text-sm font-bold text-grafito">Historial</p>
         {movimientos.isLoading ? (
           <div className="h-14 animate-pulse rounded-2xl bg-borde/60" />
         ) : movimientos.data && movimientos.data.length > 0 ? (
@@ -340,7 +340,7 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
                 <span
                   className={cn(
                     "grid h-8 w-8 shrink-0 place-items-center rounded-lg",
-                    m.tipo === "entrada" ? "bg-emerald-500/15 text-emerald-600" : "bg-oxido/15 text-oxido",
+                    m.tipo === "entrada" ? "bg-emerald-500/15 text-emerald-700" : "bg-oxido/15 text-oxido",
                   )}
                 >
                   {m.tipo === "entrada" ? <ArrowDownCircle className="h-4 w-4" /> : <ArrowUpCircle className="h-4 w-4" />}
@@ -350,7 +350,7 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
                     {m.tipo === "entrada" ? "+" : "−"}{m.cantidad} {repuesto.unidad}
                     {m.motivo && <span className="font-normal text-grafito/60"> · {m.motivo}</span>}
                   </span>
-                  <span className="block text-xs text-grafito/50">
+                  <span className="block text-xs text-grafito/65">
                     {fechaHora.format(new Date(m.created_at))}
                     {m.perfiles?.nombre && ` · ${m.perfiles.nombre}`}
                   </span>
@@ -359,7 +359,7 @@ function SeccionMovimientos({ repuesto }: { repuesto: Repuesto }) {
             ))}
           </ul>
         ) : (
-          <p className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/50">
+          <p className="rounded-2xl border border-dashed border-borde p-4 text-center text-sm text-grafito/65">
             Sin movimientos todavía.
           </p>
         )}

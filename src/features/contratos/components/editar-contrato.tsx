@@ -39,8 +39,8 @@ const FRECUENCIAS: { id: FrecuenciaPago; label: string }[] = [
 ];
 
 const campo =
-  "mt-1 w-full rounded-2xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-amarillo";
-const etiqueta = "text-[11px] font-semibold uppercase tracking-widest text-grafito/40";
+  "mt-1 w-full rounded-xl border border-borde bg-tarjeta px-4 py-3 text-grafito focus-visible:outline-2 focus-visible:outline-azul";
+const etiqueta = "text-[13px] font-semibold text-grafito/70";
 
 export default function EditarContrato({ contratoId }: { contratoId: string }) {
   const router = useRouter();
@@ -151,7 +151,7 @@ export default function EditarContrato({ contratoId }: { contratoId: string }) {
 
   if (resumen.isLoading) {
     return (
-      <div className="mx-auto max-w-md space-y-3 p-4 sm:p-6">
+      <div className="mx-auto max-w-xl space-y-3 p-4 sm:p-6">
         <div className="h-8 w-40 animate-pulse rounded-xl bg-borde/60" />
         <div className="h-64 animate-pulse rounded-2xl bg-borde/60" />
       </div>
@@ -168,7 +168,7 @@ export default function EditarContrato({ contratoId }: { contratoId: string }) {
 
   if (r.estado === "finalizado") {
     return (
-      <div className="mx-auto max-w-md space-y-4 p-6 text-center">
+      <div className="mx-auto max-w-xl space-y-4 p-6 text-center">
         <p className="text-sm text-grafito/60">
           Un contrato ya finalizado no se puede editar — el registro histórico no se modifica.
         </p>
@@ -187,36 +187,36 @@ export default function EditarContrato({ contratoId }: { contratoId: string }) {
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto max-w-md space-y-5 p-4 sm:p-6"
+      className="mx-auto max-w-xl space-y-5 p-4 sm:p-6"
     >
       <header className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => router.push(`/contratos/${contratoId}`)}
           aria-label="Volver"
-          className="rounded-lg p-1.5 text-grafito/40 hover:bg-fondo"
+          className="rounded-lg p-1.5 text-grafito/60 hover:bg-fondo"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-lg font-black uppercase tracking-tight text-grafito">Editar contrato</h1>
+        <h1 className="text-lg font-extrabold tracking-tight [font-stretch:112%] text-grafito">Editar contrato</h1>
       </header>
 
       <div className="rounded-2xl border border-borde bg-tarjeta p-3 text-sm shadow-card">
         <p className="font-semibold text-grafito">{r.cliente_nombre}</p>
-        <p className="text-xs text-grafito/50">
-          Placa <span className="font-mono font-bold">{r.vehiculo_placa}</span> ·{" "}
+        <p className="text-xs text-grafito/65">
+          Placa <span className="tabular-nums font-bold">{r.vehiculo_placa}</span> ·{" "}
           {r.tipo === "alquiler" ? "Alquiler" : "Venta a crédito"}
         </p>
       </div>
 
-      <p className="rounded-xl bg-fondo p-3 text-xs text-grafito/50">
+      <p className="rounded-xl bg-fondo p-3 text-xs text-grafito/65">
         Cliente, vehículo y tipo de contrato no se pueden cambiar aquí — si alguno está equivocado,
         finaliza este contrato y crea uno nuevo con los datos correctos.
       </p>
 
       {esVentaCredito && (
         <div className="space-y-3 rounded-2xl border border-borde bg-fondo p-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-grafito/40">
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-grafito/70">
             <Calculator className="h-3.5 w-3.5" /> Cálculo del monto total
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -233,7 +233,7 @@ export default function EditarContrato({ contratoId }: { contratoId: string }) {
                 onClick={() => setModoTotal(m.id)}
                 className={cn(
                   "rounded-xl border py-2.5 text-xs font-bold transition-colors",
-                  modoTotal === m.id ? "border-cobre bg-cobre/10 text-cobre" : "border-borde text-grafito/50",
+                  modoTotal === m.id ? "border-azul bg-azul/10 text-azul" : "border-borde bg-tarjeta text-grafito/70",
                 )}
               >
                 {m.label}
@@ -367,7 +367,7 @@ export default function EditarContrato({ contratoId }: { contratoId: string }) {
               onClick={() => setFrecuencia(f.id)}
               className={cn(
                 "rounded-xl border py-2.5 text-xs font-semibold transition-colors",
-                frecuencia === f.id ? "border-cobre bg-cobre/10 text-cobre" : "border-borde text-grafito/50",
+                frecuencia === f.id ? "border-azul bg-azul/10 text-azul" : "border-borde bg-tarjeta text-grafito/70",
               )}
             >
               {f.label}
